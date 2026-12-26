@@ -1,0 +1,111 @@
+@font-face {
+  font-family: Hanken;
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/hanken-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: Hanken;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/hanken-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: Hanken;
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/hanken-500i.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/geist-mono-400.woff2') format('woff2');
+}
+/* Arial, stretched to the same size, so nothing moves when the fonts arrive. */
+@font-face {
+  font-family: 'Hanken Fallback';
+  src: local('Arial');
+  size-adjust: 101.3%;
+  ascent-override: 98.7%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
+}
+:root {
+  --bg: #0d0d10;
+  --ink: #ebe8e0;
+  --soft: #a5a29b;
+  --line: #26262b;
+  --blue: #0070ff;
+  --blue-text: #62a8ff;
+  --gut: max(5vw, 22px, (100vw - 1560px) / 2);
+  --display: Hanken, 'Hanken Fallback', Arial, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+:root.light {
+  --bg: #ebe8e0;
+  --ink: #141417;
+  --soft: #5b5952;
+  --line: #cfcbc0;
+  --blue: #0070ff;
+  --blue-text: #0057c7;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 clamp(17px, 1.32vw, 22px) / 1.5 var(--display);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+a:hover {
+  color: var(--blue-text);
+}
+:focus-visible {
+  outline: 2px solid var(--blue-text);
+  outline-offset: 4px;
+}
+h1,
+h2 {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+em {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+b {
+  font-weight: 400;
+  color: var(--ink);
+}
+small,
+.mono {
+  font: 400 clamp(13px, 0.92vw, 15px) / 1.6 var(--mono);
+  color: var(--soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
