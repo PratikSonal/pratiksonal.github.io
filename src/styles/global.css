@@ -48,10 +48,10 @@
   color-scheme: dark;
 }
 :root.light {
-  --bg: #ebe8e0;
-  --ink: #141417;
-  --soft: #5b5952;
-  --line: #cfcbc0;
+  --bg: #e3e7ed;
+  --ink: #12151b;
+  --soft: #505866;
+  --line: #c3cad5;
   --blue: #0070ff;
   --blue-text: #0057c7;
   color-scheme: light;

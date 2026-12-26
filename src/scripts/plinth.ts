@@ -143,7 +143,6 @@ function chisel(desk: Desk) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, s.w, s.h);
       gl.useProgram(set.p);
-      gl.uniform2f(set.u('uR'), s.w, s.h);
       gl.uniform2f(set.u('uN'), nx, ny);
       gl.uniform2f(set.u('uPt'), point[0]!, point[1]!);
       gl.uniform1f(set.u('uC'), s.cell);
