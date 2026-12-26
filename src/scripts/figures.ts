@@ -5,7 +5,7 @@
 export const VERT = `#version 300 es
 void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
 
-/** Pass one: brightness in red, "this part is blue" in green, for the figures uA and uB.
+/** Pass one: brightness in red; in green, over .5 for blue parts, else a finer tone, for the figures uA and uB.
  * On desktop the figure keeps to the right 58 of the canvas's 80 vw; the rest is ground.
  * The cube starts from a real puzzle (Slothouber and Graatsma's): six 1x2x2 blocks and three single
  * cubes that only fit one way; three of the blocks are cut in two here. uUp brings the pieces together
@@ -118,7 +118,7 @@ if(f==0||f==1||f==5)l+=.20*ao*max(dot(n,-d),0.);
 l*=mix(.35,1.,smoothstep(.05,.55,dot(n,-d)));
 if(f==0)l+=.27*ao;
 if(m.y==2.)return vec2(.30+.85*l,1.);
-return vec2(pow(smoothstep(.0,.92,l),1.05),0.);}
+return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),l*.3);}
 void main(){vec2 n=uN;if(n.y>130.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n)/min(n.x,n.y)*1.14;vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}`;
 
 /**
@@ -129,34 +129,36 @@ void main(){vec2 n=uN;if(n.y>130.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n
  * - dust: only empty cells may borrow from the figure, so solid parts stay solid
  * - the gap is counted in whole screen pixels, so it never vanishes on ordinary displays
  * - the ground the figure stands in: larger, fainter squares that come and go
+ * - every cell of a figure is filled: pale where lit, dark but never empty where shaded, so the whole
+ *   shape shows on black and on paper. On paper (uInk is dark) the stone and the ground are white
  * The ground runs to the edges of the screen and fades only towards text: to the left on desktop,
  * above and below on phones.
  */
 export const SET = `#version 300 es
 precision highp float;
-uniform sampler2D uG;uniform vec2 uR,uN,uPt;uniform float uC,uK,uT,uIn,uF;uniform vec3 uInk,uBlue;out vec4 o;
+uniform sampler2D uG;uniform vec2 uN,uPt;uniform float uC,uK,uT,uIn,uF;uniform vec3 uInk,uBlue;out vec4 o;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float grain(vec2 c){float n=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)n+=hash(c+vec2(x,y)+.5);
 return clamp(.5+(hash(c+.5)-n/9.)*1.05,0.,1.);}
 void main(){
-vec2 px=gl_FragCoord.xy,c=floor(px/uC),f=fract(px/uC)-.5;
+vec2 px=gl_FragCoord.xy,c=floor(px/uC);
 float h=hash(c+.5),h2=hash(c.yx+7.3);
-float out_=max(sin(3.14159*uK),1.-uIn);
+float O=max(sin(3.14159*uK),1.-uIn);
 vec2 dir=vec2(cos(h*6.283),sin(h*6.283));
 vec2 pt=c-uPt/uC;float near=exp(-dot(pt,pt)/60.);
-vec2 from=c+dir*(out_*out_*26.*h2+near*3.*h2);
+vec2 from=c+dir*(O*O*26.*h2+near*3.*h2);
 vec4 own=texture(uG,(from+.5)/uN);
 if(own.x+own.z<.01)from+=dir*step(.984,hash(c*1.7+3.1))*(8.+16.*h2)*(.8+.2*sin(uT*.6+h*20.));
 vec2 q=(from+.5)/uN;vec4 g=texture(uG,q);
 if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)g=vec4(0.);
-float pick=step(h2*.8+.1,uK);vec2 v=mix(g.xy,g.zw,pick);
-float edge=out_*.75*h2;float l=v.x-edge;
-float on=step(grain(c)*.80+.06,l);
-vec2 in_=mod(px,uC);float sq=step(max(in_.x,in_.y),uC-max(1.,floor(uC*.18)));
-float a=on*mix(.84,1.,smoothstep(.2,.9,v.x));
-vec3 col=uInk;if(v.y>.5&&v.x>.01){col=uBlue;a=l>.0?.45+.62*v.x:0.;}
+vec2 v=mix(g.xy,g.zw,step(h2*.8+.1,uK));
+float l=v.x-O*.75*h2;
+float on=step(grain(c)*.8+.06,l);
+vec2 i=mod(px,uC);
+bool D=uInk.r>.5;vec3 T=D?uInk:vec3(1.);float a=step(.01,v.x)*step(O*.9,h2);
+vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(D?vec3(.21,.21,.23):vec3(.2,.23,.29),mix(D?vec3(.6,.59,.57):vec3(.64,.69,.77),T,smoothstep(.2,.32,v.y)),on);
 vec2 C=floor(c/4.),e=(fract(px/uC/4.)-.5);float H=hash(C+.3),w=.5+.5*sin(uT*(.3+H)+H*40.);
 vec2 r=(C*4.+2.)/uN-.5;float field=(uN.y>130.?smoothstep(-.5,.05,r.x):smoothstep(.49,.25,abs(r.y)))*(step(.72,H)*w*.115+exp(-dot(pt,pt)/420.)*.16*H);
-float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF;
-a*=sq;o=vec4(col*a+uInk*bg*(1.-a),a+bg*(1.-a));
+float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF*(D?1.:4.);
+a*=step(max(i.x,i.y),uC-max(1.,floor(uC*.18)));o=vec4(col*a+T*bg*(1.-a),a+bg*(1.-a));
 }`;
