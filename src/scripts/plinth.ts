@@ -56,7 +56,8 @@ function chisel(desk: Desk) {
     let size = '';
     let frame = 0;
     let first = 0;
-    let told = 0;
+    let told = -1;
+    let ink: number[] | undefined;
     const look = [0, 0];
     const point = [-999, -999];
     // The cube: how its pieces lie, and the move it is making: which side lifts off and turns, which
@@ -143,7 +144,7 @@ function chisel(desk: Desk) {
       // The page opens the way figures change: the first one forms around its blue piece.
       let { a, b, k } = s;
       const up = s.still ? 1 : Math.min(1, (now - first) / 1200);
-      if (up < 1) [a, b, k] = [-1, a, up];
+      if (up < 1 && a >= 0) [a, b, k] = [-1, a, up];
       if (k && a < 0) k = 0.5 + k / 2;
       if (b < 0) k /= 2;
       gl.uniform1i(carve.u('uA'), a);
@@ -178,10 +179,17 @@ function chisel(desk: Desk) {
       gl.uniform1f(set.u('uF'), (s.a < 0 ? 0 : 1 - s.k) + (s.b < 0 ? 0 : s.k));
       gl.uniform1f(set.u('uT'), t);
       gl.uniform1f(set.u('uIn'), up);
-      gl.uniform3fv(set.u('uInk'), s.ink);
+      // A change of theme comes gradually, along with the page's own fade.
+      const goal = s.ink;
+      ink = ink && !s.still ? ink.map((v, i) => v + (goal[i]! - v) * 0.12) : goal;
+      gl.uniform3fv(set.u('uInk'), ink);
       gl.uniform3fv(set.u('uBlue'), s.blue);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (told !== s.seat) desk.postMessage((told = s.seat));
+      if (told !== s.seat) {
+        // Reading a pixel waits for the drawing, which the first time includes compiling the shaders.
+        if (told < 0) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        desk.postMessage((told = s.seat));
+      }
       if (!s.still) run();
     };
     run = () => {
