@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings",
     "size": "node scripts/check-size.mjs",
     "verify": "npm run check && npm run build && npm run size",
     "predeploy": "npm run verify",

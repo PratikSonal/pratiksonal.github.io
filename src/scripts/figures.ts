@@ -1,6 +1,23 @@
 /*
  * The sculptures. Each is a small distance field, lit like marble and drawn at one ray per cell,
  * so a whole figure costs about as much as a thumbnail. The second pass sets the cells.
+ *
+ * Shader text is sent to visitors exactly as written, so names in it are short and explained here.
+ * Given to both passes:
+ *   uN     size of the grid, in cells            uT     time in seconds
+ *   uW     1 on desktop, 0 on phones
+ * Pass one (CARVE):
+ *   uA uB  the figures to draw; -1 is none       uLook  which way the pointer turns them
+ *   uUp    0 to 1 as the cube first assembles    uM uS uV  the cube's pose, moving side and move
+ * Pass two (SET):
+ *   uG     the grid from pass one                uC     size of a cell, in pixels
+ *   uK     how far a change has come             uP uQ  the blue piece before and after: x, y, size
+ *   uPt    the pointer, in pixels                uIn uF how far the page has opened; how much shows
+ *   uInk uBlue  the theme's colours
+ * Shapes give the distance from p to their surface: box, cap (a rod from a to b), cyl (upright
+ * cylinder), can (one at height y). Figures give that and a material: 1 is stone, 2 is blue.
+ * add joins a shape to a figure, map picks the figure F, nor finds the surface's direction, and
+ * see follows one ray and lights what it meets.
  */
 export const VERT = `#version 300 es
 void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;

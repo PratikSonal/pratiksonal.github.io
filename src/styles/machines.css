@@ -1,0 +1,128 @@
+/* How the machines are drawn and how each part moves. Sent along with the drawings, not with the page. */
+.cards svg * {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+.cards svg .t {
+  stroke-dasharray: 4 3;
+  opacity: 0.38;
+}
+.cards svg .h {
+  opacity: 0.5;
+}
+.cards svg .s {
+  fill: var(--card);
+}
+.cards svg .b {
+  fill: color-mix(in srgb, var(--blue) 25%, var(--card));
+  stroke: color-mix(in srgb, var(--blue) 55%, var(--blue-text));
+  transition: fill 0.4s;
+}
+.cards .on .b {
+  fill: var(--blue);
+}
+/* How each part moves */
+.cards svg .m {
+  transition: transform 1.7s cubic-bezier(0.45, 0, 0.15, 1) 0.15s;
+}
+.cards svg .stone,
+.cards svg .key {
+  transform: translate(var(--x), var(--y));
+  transition-duration: 0.9s;
+}
+.cards .on .stone,
+.cards .on .key {
+  transform: none;
+}
+.cards .on .key {
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1.25) 0.85s;
+}
+.cards svg .spin {
+  animation: spin var(--s) linear infinite paused;
+}
+.cards svg .back {
+  animation-direction: reverse;
+}
+.cards .on .spin {
+  animation-play-state: running;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.cards .on .lift {
+  transform: translateY(-34px);
+}
+.cards .on .pull {
+  transform: translateY(68px);
+}
+.cards .on .left {
+  transform: scaleY(0.6852);
+}
+.cards .on .mid {
+  transform: scaleY(0.4516);
+}
+.cards .on .right {
+  transform: scaleY(2.4783);
+}
+.cards .on .turn {
+  transform: rotate(150deg);
+}
+.cards .on .roll {
+  transform: rotate(75deg);
+}
+.cards .on .rule {
+  transform: rotate(-118deg);
+}
+.cards .on .sky {
+  transform: rotate(64deg);
+}
+/* One turn of the crank moves every pocket of water one step up the tube. */
+.cards svg .carry {
+  animation: carry 2.4s linear infinite paused;
+}
+.cards svg .crank {
+  animation: crank 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate paused;
+}
+.cards .on .carry,
+.cards .on .crank {
+  animation-play-state: running;
+}
+.cards .on .low {
+  transform: translateY(15px);
+  transition-duration: 9s;
+}
+.cards .on .high {
+  transform: translateY(-17px);
+  transition-duration: 9s;
+}
+.cards svg .pour {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.cards .on .pour {
+  opacity: 1;
+}
+@keyframes carry {
+  to {
+    transform: translateX(34px);
+  }
+}
+@keyframes crank {
+  to {
+    transform: scaleY(-1);
+  }
+}
+.cards svg .shade {
+  transform: rotate(158deg);
+}
+.cards .on .shade {
+  transform: rotate(22deg);
+  transition-duration: 2.6s;
+}
+.cards .on .sun {
+  transform: rotate(-90deg);
+  transition-duration: 2.6s;
+}

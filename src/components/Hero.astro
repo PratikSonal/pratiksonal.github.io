@@ -1,0 +1,86 @@
+<section id="top" data-fig="0">
+  <div class="say">
+    <p class="mono">
+      <i class="dot"></i>bengaluru, india <time id="clock"></time>
+    </p>
+    <h1>
+      Hi, Pratik here.{' '}
+      <em>
+        I build software people <br />
+        work in all day.
+      </em>
+    </h1>
+    <p class="lead">
+      Frontend engineer, three and a half years in React and TypeScript.{' '}
+      <span class="more">
+        Most of my effort goes into what nobody notices: less to load, less to click, less to wait
+        for.
+      </span>
+    </p>
+    <p class="go">
+      <a class="button" href="#contact">
+        Contact
+      </a>
+      <a class="quiet" href="#work">
+        See the work
+      </a>
+    </p>
+  </div>
+  <div class="slot"></div>
+</section>
+
+<style is:global>
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 11px;
+    border-radius: 50%;
+    background: var(--ink);
+    vertical-align: 1px;
+  }
+  time {
+    margin-left: 16px;
+    color: var(--ink);
+  }
+  h1 {
+    margin: 30px 0 30px;
+    font-size: clamp(40px, 4.25vw, 74px);
+  }
+  @media (max-width: 899px) {
+    /* The first screen is one picture: the text, and the cube filling all that is left below it. */
+    #top {
+      min-height: 100svh;
+      padding-top: 92px;
+    }
+    #top .slot {
+      flex: 1 0 var(--fig);
+      margin-top: 24px;
+    }
+    #top .go {
+      margin-top: 28px;
+    }
+    .more {
+      display: none;
+    }
+    h1 {
+      margin: 20px 0;
+      font-size: clamp(36px, 11vw, 60px);
+    }
+    h1 br {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 760px) {
+    #top {
+      padding-top: 78px;
+    }
+    h1 {
+      margin: 14px 0;
+      font-size: clamp(32px, 10vw, 56px);
+    }
+    #top .go {
+      margin-top: 20px;
+    }
+  }
+</style>

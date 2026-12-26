@@ -1,0 +1,141 @@
+/* What the parts of the home page share. Each part's own styles are in its component. */
+.figure {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 80vw;
+  /* whole pixels, or the browser resamples the squares and softens them */
+  width: round(80vw, 4px);
+  height: 100vh;
+  pointer-events: none;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+main {
+  position: relative;
+  z-index: 1;
+}
+section {
+  position: relative;
+  padding: 0 var(--gut);
+  scroll-margin-top: 0;
+}
+#top,
+#contact {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+}
+section:focus {
+  outline: 0;
+}
+.slot,
+.figure + .figure {
+  display: none;
+}
+.say {
+  width: 46vw;
+  max-width: 700px;
+}
+h2 {
+  font-size: clamp(38px, 4.3vw, 72px);
+  line-height: 1.04;
+}
+h1 em,
+h2 em {
+  display: block;
+}
+.lead {
+  max-width: 31em;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 38px;
+}
+.button {
+  padding: 14px 25px 15px;
+  border-radius: 99px;
+  background: #006efa;
+  color: #fff;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.button:hover {
+  background: #005fdb;
+}
+.button.plain {
+  background: var(--line);
+  color: var(--ink);
+}
+header .pill:hover,
+.button.plain:hover {
+  background: #006efa;
+  color: #fff;
+}
+.quiet {
+  text-decoration-color: var(--soft);
+}
+dl {
+  margin: 0;
+}
+dd {
+  margin: 0;
+}
+@media (max-width: 899px) {
+  :root {
+    --fig: round(min(84vw, 37svh), 5px);
+  }
+  .figure {
+    left: 0;
+    width: 100%;
+    height: var(--fig);
+    position: absolute;
+    display: block !important;
+  }
+  #top,
+  #contact,
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding-top: 30px;
+  }
+  .slot {
+    display: block;
+    height: var(--fig);
+    flex: none;
+    margin: 28px calc(var(--gut) * -1) 0;
+  }
+  .say {
+    width: auto;
+  }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  :root {
+    --fig: round(min(84vw, 33svh), 5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #theme i,
+  #menu i,
+  .links,
+  .links > a,
+  .cards svg *,
+  .step .say > * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
