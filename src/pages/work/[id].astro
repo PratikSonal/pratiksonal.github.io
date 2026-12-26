@@ -1,0 +1,82 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const work = await getCollection('work', ({ data }) => !data.draft);
+  return work.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+type Props = { entry: CollectionEntry<'work'> };
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+
+<Base title={`${data.title} · ${site.name}`} description={data.summary}>
+  <article>
+    <a href="/#work">{site.name}</a>
+    <h1>{data.title}</h1>
+    <p class="deck">{data.summary}</p>
+    <aside>
+      <b>{data.metric}</b>
+      <small>{data.metricLabel}</small>
+      <small>
+        {data.org}. {data.tech.join(', ')}.
+      </small>
+    </aside>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 40px 24px;
+    padding: 28px var(--gut) 160px;
+  }
+  article > a {
+    grid-column: 1 / -1;
+    font: 14px var(--mono);
+  }
+  h1 {
+    grid-column: 1 / -1;
+    margin-top: 6vw;
+    font-size: clamp(52px, 10vw, 190px);
+    line-height: 0.92;
+  }
+  .deck {
+    grid-column: 1 / 8;
+    font-size: clamp(22px, 2.2vw, 38px);
+    line-height: 1.25;
+  }
+  aside {
+    grid-column: 1 / 4;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  aside b {
+    font: 48px/1 var(--display);
+  }
+  .prose {
+    grid-column: 5 / 10;
+  }
+  .prose :global(* + *) {
+    margin-top: 1em;
+  }
+  .prose :global(h2) {
+    font-size: 34px;
+    line-height: 1.1;
+    margin-top: 1.6em;
+  }
+  @media (max-width: 899px) {
+    article > * {
+      grid-column: 1 / -1 !important;
+    }
+  }
+</style>

@@ -1,9 +1,19 @@
-node_modules/
+# build output
 dist/
-.vite/
+.astro/
+
+# dependencies
+node_modules/
+
+# reports
+.lighthouseci/
+
+# env and OS files
 .env
-.env.local
+.env.*
 .DS_Store
-Thumbs.db
+
+# editors
 .vscode/
 *.swp
+Thumbs.db

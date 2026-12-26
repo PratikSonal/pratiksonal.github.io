@@ -1,0 +1,1479 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const { linkedin, github, resume } = site.links;
+// Case studies are linked once they are written (draft: false).
+const ready = new Set((await getCollection('work', ({ data }) => !data.draft)).map((e) => e.id));
+
+const work = [
+  {
+    fig: 1,
+    id: '',
+    short: 'Prescriptions',
+    where: 'RagaAI, 2026 to now',
+    title: ['Prescriptions,', 'without the paperwork.'],
+    text: 'I built e-prescribing and prior authorization end to end: formulary checks, insurer questions, approvals, denials and appeals. It also estimates what a patient will pay, from real-time checks with 100+ insurers.',
+    facts: [
+      ['used by', '300+ clinicians, 30 US clinics'],
+      ['covers', 'checks, approvals, denials, appeals'],
+    ],
+  },
+  {
+    fig: 2,
+    id: 'component-library',
+    short: 'Components',
+    where: 'RagaAI, 2026 to now',
+    title: ['Forty parts', 'that fit every time.'],
+    text: 'I started and led a shared component library for the admin app, the CMS and an AI scheduling agent. It replaced 158 components that had each been made by hand.',
+    facts: [
+      ['reach', '73% of admin pages, 88% in Storybook'],
+      ['built with', 'Turborepo, Storybook, Vitest'],
+    ],
+  },
+  {
+    fig: 3,
+    id: 'agent-console',
+    short: 'Agent console',
+    where: 'LeadSquared, 2023 to 2026',
+    title: ['A support console,', '40% lighter.'],
+    text: 'Service Cloud is where 500+ agents at 50+ companies spend their day. I led the work to cut its bundle, then rebuilt the ticket page around virtualized lists.',
+    facts: [
+      ['result', '2.5 s faster load, 35% quicker to use'],
+      ['built with', 'Webpack, React Virtuoso, New Relic'],
+    ],
+  },
+  {
+    fig: 4,
+    id: 'process-builder',
+    short: 'Routing',
+    where: 'LeadSquared, 2023 to 2026',
+    title: ['Every ticket', 'finds its way.'],
+    text: 'Teams used to be assigned by hand, from dropdowns. I designed and built Process Builder, a drag and drop editor where you draw the route and its conditions instead.',
+    facts: [
+      ['in use', '50+ live workflows, 3 enterprise clients'],
+      ['built with', 'React Flow'],
+    ],
+  },
+  {
+    fig: 5,
+    id: 'advanced-search',
+    short: 'Search',
+    where: 'LeadSquared, 2023 to 2026',
+    title: ['Finding the one', 'in the dark.'],
+    text: 'The first search in the product that could combine conditions, nest them and use custom fields. I published it as a versioned npm library, so no team had to build its own.',
+    facts: [
+      ['in use', '4 production apps'],
+      ['shipped as', 'a versioned npm library'],
+    ],
+  },
+];
+
+const build = [
+  [
+    'Component libraries',
+    'arch',
+    'One shared package instead of 158 one-off parts. 40 components, documented in Storybook and tested in Vitest.',
+  ],
+  [
+    'Workflow editors',
+    'gears',
+    'Rules you draw instead of configure, with conditions on every path. 50+ workflows went live on the last one.',
+  ],
+  [
+    'Faster frontends',
+    'pulley',
+    'Code splitting, lazy loading and lists that only draw what you see. The last bundle lost 40% of its weight.',
+  ],
+  [
+    'Search and filters',
+    'astrolabe',
+    'Nested conditions, custom fields and the right operators for each. Built once, used by 4 apps.',
+  ],
+  [
+    'Data migrations',
+    'screw',
+    'A step by step wizard, from field mapping to going live. It moved 14+ companies off other systems.',
+  ],
+  [
+    'Product analytics',
+    'sundial',
+    '200+ events, funnels that show where people drop off, and alerts, with patient details redacted.',
+  ],
+] as const;
+
+const jobs = [
+  { from: '2026-05', to: '', at: 'RagaAI', role: 'Software development engineer' },
+  { from: '2023-08', to: '2026-04', at: 'LeadSquared', role: 'Software engineer, frontend' },
+  { from: '2022-08', to: '2023-07', at: 'LeadSquared', role: 'Frontend intern' },
+  { from: '2021-06', to: '2022-01', at: 'Samsung R&D Institute', role: 'Research intern' },
+];
+const today = new Date().toISOString().slice(0, 7);
+const years = [2021, 2022, 2023, 2024, 2025, 2026];
+const months = years.flatMap((y) =>
+  Array.from({ length: 12 }, (_, m) => {
+    const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const job = jobs.findIndex((j) => key >= j.from && key <= (j.to || today));
+    return { key, job, now: key === today };
+  }),
+);
+---
+
+<Base>
+  <canvas class="figure" aria-hidden="true"></canvas>
+  <canvas class="figure" aria-hidden="true"></canvas>
+  <header>
+    <a class="mark" href="#top" aria-label="Pratik Sonal, top of page">
+      <i></i>pratik sonal
+    </a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#build">What I build</a>
+      <a href="#before">Experience</a>
+      <a href={resume} target="_blank">
+        Résumé
+      </a>
+      <a class="pill" href="#contact">
+        Contact
+      </a>
+      <button type="button" id="theme" aria-label="Switch between dark and light">
+        <i></i>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="top" data-fig="0">
+      <div class="say">
+        <p class="mono">
+          <i class="dot"></i>bengaluru, india <time id="clock"></time>
+        </p>
+        <h1>
+          Hi, Pratik here.{' '}
+          <em>
+            I build software people <br />
+            work in all day.
+          </em>
+        </h1>
+        <p class="lead">
+          Frontend engineer, three and a half years in React and TypeScript. Most of my effort goes
+          into what nobody notices: less to load, less to click, less to wait for.
+        </p>
+        <p class="go">
+          <a class="button" href="#contact">
+            Contact
+          </a>
+          <a class="quiet" href="#work">
+            See the work
+          </a>
+        </p>
+      </div>
+      <div class="slot"></div>
+    </section>
+
+    <div id="work">
+      <div class="stage">
+        {work.map((w, i) => (
+          <section data-fig={w.fig} class:list={['step', { on: i === 0 }]}>
+            <div class="say">
+              <p class="mono">
+                {w.where} <span>0{i + 1} / 05</span>
+              </p>
+              <h2>
+                {w.title[0]} <em>{w.title[1]}</em>
+              </h2>
+              <p class="lead">{w.text}</p>
+              <dl>
+                {w.facts.map(([k, v]) => (
+                  <div>
+                    <dt class="mono">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {ready.has(w.id) && (
+                <p>
+                  <a href={`/work/${w.id}/`}>Read how it was built</a>
+                </p>
+              )}
+            </div>
+            <div class="slot" />
+          </section>
+        ))}
+        <nav class="index" aria-label="Projects">
+          {work.map((w, i) => (
+            <button type="button" data-go={i}>
+              <i />
+              <span class="mono">0{i + 1}</span> {w.short}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+
+    <section id="build" data-fig="-1">
+      <div class="hold">
+        <div class="intro">
+          <h2>
+            Six things <em>I know how to build.</em>
+          </h2>
+          <p class="lead">Each one comes from real work.</p>
+        </div>
+        <div class="row">
+          <ul class="cards">
+            {build.map(([title, name, text], i) => (
+              <li>
+                <svg
+                  viewBox="0 0 320 218"
+                  preserveAspectRatio="xMidYMax"
+                  aria-hidden="true"
+                  data-draw={name}
+                />
+                <p class="mono">0{i + 1}</p>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="along" aria-hidden="true" />
+      </div>
+    </section>
+
+    <section id="before">
+      <div class="head">
+        <h2>
+          Every month <em>since the first internship.</em>
+        </h2>
+        <p class="lead">One square is one month. Point at a job to find it.</p>
+      </div>
+      <ol>
+        {jobs.map((j, i) => (
+          <li data-job={i}>
+            <i data-job={i} />
+            <span>
+              <b>{j.at}</b>
+              {j.role}
+            </span>
+            <span class="mono">
+              {j.from.slice(0, 4)} – {j.to.slice(0, 4) || 'now'}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="years" aria-hidden="true">
+        <div class="mono">
+          <span></span>
+          {[...'JFMAMJJASOND'].map((m) => (
+            <span>{m}</span>
+          ))}
+        </div>
+        {years.map((y, i) => (
+          <div>
+            <span class="mono">{y}</span>
+            {months.slice(i * 12, i * 12 + 12).map((m) => (
+              <i data-job={m.job < 0 ? undefined : m.job} class:list={{ now: m.now }} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <dl class="also">
+        <div>
+          <dt class="mono">works with</dt>
+          <dd>
+            React, TypeScript, Redux, TanStack Query, React Flow, Tailwind CSS, Storybook, Webpack,
+            Vite, Vitest and Turborepo.
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">studied</dt>
+          <dd>B.Tech in computer science and engineering, ITER, Bhubaneswar, 2019 to 2023.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="contact" data-fig="0">
+      <div class="say">
+        <h2>
+          Something to build? <em>Put it in my hands.</em>
+        </h2>
+        <p class="go">
+          <a class="button" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+          <a class="button plain" href={linkedin} target="_blank">
+            LinkedIn
+          </a>
+          <a class="button plain" href={resume} target="_blank">
+            Résumé
+          </a>
+        </p>
+      </div>
+      <div class="slot"></div>
+    </section>
+  </main>
+  <footer class="mono">
+    <span>© {new Date().getFullYear()} Pratik Sonal</span>
+    <span>
+      <a href={linkedin} target="_blank">
+        LinkedIn ↗
+      </a>
+      <a href={github} target="_blank">
+        GitHub ↗
+      </a>
+      <a href={resume} target="_blank">
+        Résumé ↗
+      </a>
+    </span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</Base>
+
+<script>
+  import { plinth } from '../scripts/plinth';
+
+  const root = document.documentElement;
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-fig]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const pointer = { x: -9999, y: -9999 };
+  const rgb = (name: string) => {
+    const hex = getComputedStyle(root).getPropertyValue(name).trim();
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  };
+  let ink = rgb('--ink');
+  let blue = rgb('--blue');
+  let queued = 0;
+
+  const work = document.querySelector<HTMLElement>('#work')!;
+  const steps = [...work.querySelectorAll<HTMLElement>('.step')];
+  const tabs = [...work.querySelectorAll<HTMLElement>('[data-go]')];
+  const last = steps.length - 1;
+
+  // Menu links scroll without marking the address, and a refresh opens at the top.
+  const tidy = () => history.replaceState(null, '', location.pathname + location.search);
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const part = document.querySelector<HTMLElement>(a.hash)!;
+      if (a.hash === '#top') scrollTo({ top: 0 });
+      else if (a.hash === '#contact') scrollTo({ top: root.scrollHeight });
+      else part.scrollIntoView();
+      part.tabIndex = -1;
+      part.focus({ preventScroll: true });
+    }),
+  );
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (visit?.type === 'reload') {
+    history.scrollRestoration = 'manual';
+    tidy();
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+  addEventListener('load', () =>
+    setTimeout(() => {
+      history.scrollRestoration = 'auto';
+      if (location.hash) tidy();
+    }, 300),
+  );
+  // Where the reader is among the projects: 0 is the first, 1.5 is between the second and third.
+  const place = () => {
+    const r = work.getBoundingClientRect();
+    return (-r.top / (r.height - innerHeight)) * (last + 0.8) - 0.05;
+  };
+  tabs.forEach((t, i) =>
+    t.addEventListener('click', () => {
+      const r = work.getBoundingClientRect();
+      scrollTo({ top: scrollY + r.top + ((i + 0.15) / (last + 0.8)) * (r.height - innerHeight) });
+    }),
+  );
+
+  const later = () => (queued ||= requestAnimationFrame(() => report()));
+  const wanted = (vh: number) => {
+    const top = (p: Element) => p.getBoundingClientRect().top / vh;
+    const [sheet, end] = parts.slice(-2);
+    if (top(end!) < 0.6) return 0;
+    if (top(sheet!) < 0.8) return -1;
+    if (top(work) > 0.5) return 0;
+    return 1 + Math.max(0, Math.min(last, Math.floor(place() + 0.2)));
+  };
+  const slots = [...document.querySelectorAll('.slot')];
+
+  // One canvas and the figure on it. Desktop uses only the first, fixed beside the text. On phones
+  // every part has a place for its figure below its text; the two canvases lie in the page and take
+  // turns, one at the even places and one at the odd, so each moves on only when it is out of sight.
+  const stand = (canvas: HTMLCanvasElement, turn: number) => {
+    let tell: ReturnType<typeof plinth> | undefined;
+    // Scrolling chooses the figure; the change itself always takes its own time and always finishes.
+    let from = -turn;
+    let to = -turn;
+    let part = 1;
+    let clocked = 0;
+    let seat = turn;
+    // The place the canvas was last drawn for. Until that catches up with a move, the canvas stays
+    // hidden, or the previous figure would flash in the new place.
+    let drawn = turn;
+    const change = (goal: number) => {
+      const now = performance.now();
+      if (still.matches) [from, to, part] = [goal, goal, 1];
+      else if (part < 1) {
+        // Turn back if the reader does; hurry a little if they are already further on.
+        if (goal === from) [from, to, part] = [to, from, 1 - part];
+        const pace = (from < 0 || to < 0 ? 650 : 1050) * (innerWidth < 900 && to >= 0 ? 1.4 : 1);
+        part = Math.min(1, part + (Math.min(60, now - clocked) / pace) * (goal === to ? 1 : 1.7));
+      } else if (goal !== to) [from, to, part] = [to, goal, 0];
+      clocked = now;
+      if (part < 1 || goal !== to) later();
+    };
+    const settle = (vh: number) => {
+      const at = slots.map((p) => p.getBoundingClientRect());
+      const mid = (i: number) => Math.abs(at[i]!.top + at[i]!.height / 2 - vh / 2);
+      let near = turn;
+      for (let i = turn; i < at.length; i += 2) if (mid(i) < mid(near)) near = i;
+      const gone = (i: number) => at[i]!.bottom < 62 || at[i]!.top > vh;
+      if (near !== seat) {
+        if (gone(seat) || (to < 0 && part === 1)) {
+          seat = near;
+          [from, to, part] = [-1, -1, 1];
+        }
+        later();
+      }
+      const ready = drawn === seat;
+      change(
+        ready && near === seat && !gone(seat)
+          ? Number(slots[seat]!.closest<HTMLElement>('[data-fig]')!.dataset.fig)
+          : -1,
+      );
+      canvas.style.transform = `translateY(${Math.round(scrollY + at[seat]!.top)}px)`;
+      const rest = ready && to < 0 && part === 1;
+      canvas.style.opacity = ready && !rest ? '' : '0';
+      return rest;
+    };
+    return (vh: number, narrow: boolean, start = narrow && scrollY > 0) => {
+      let rest = false;
+      if (narrow) rest = settle(vh);
+      else {
+        canvas.style.transform = canvas.style.opacity = '';
+        change(wanted(vh));
+      }
+      if (start)
+        tell ??= plinth(canvas, (n) =>
+          // two frames on, that drawing is what the screen shows
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              drawn = n;
+              later();
+            }),
+          ),
+        );
+      let [a, b, k] = [from, to, part * part * (3 - 2 * part)];
+      if (k === 1) [a, k] = [b, 0];
+      const box = canvas.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 2);
+      tell?.({
+        w: Math.round(box.width * d),
+        h: Math.round(box.height * d),
+        cell: Math.round((narrow ? 3 : 4) * d),
+        a,
+        b: k ? b : a,
+        k: still.matches ? Math.round(k) : k,
+        look: [(pointer.x / innerWidth) * 2 - 1, (pointer.y / vh) * 2 - 1].map((v) =>
+          Math.max(-1, Math.min(1, v < -5 ? 0 : v)),
+        ) as [number, number],
+        point: [(pointer.x - box.left) * d, (box.bottom - pointer.y) * d],
+        ink,
+        blue,
+        still: still.matches,
+        shown: !document.hidden && !rest,
+        seat,
+      });
+      return to;
+    };
+  };
+  const stands = [...document.querySelectorAll<HTMLCanvasElement>('.figure')].map(stand);
+
+  // The cards travel sideways while the screen holds still. Only very short screens swipe the row instead.
+  const sheet = document.querySelector<HTMLElement>('#build')!;
+  const row = sheet.querySelector<HTMLElement>('.row')!;
+  const cards = sheet.querySelector<HTMLElement>('.cards')!;
+  const machines = [...cards.querySelectorAll('li')];
+  const held = matchMedia('(min-width: 900px), (min-height: 541px)');
+  const hold = sheet.querySelector<HTMLElement>('.hold')!;
+  const slide = (vh: number, narrow: boolean) => {
+    const top = sheet.getBoundingClientRect().top;
+    if (top > vh * 2) return;
+    const travel = narrow
+      ? cards.scrollWidth - cards.clientWidth
+      : row.offsetWidth - root.clientWidth;
+    const room = sheet.offsetHeight - hold.offsetHeight;
+    // A short rest at both ends, so the first and last card can be read.
+    const p = narrow ? cards.scrollLeft / travel : clamp((-top / room - 0.05) / 0.9);
+    row.style.transform = narrow ? '' : `translate3d(${-Math.round(p * travel)}px,0,0)`;
+    sheet.style.setProperty('--p', p.toFixed(4));
+    const near = cards.getBoundingClientRect().top < vh * 0.7;
+    for (const li of machines) {
+      if (li.dataset.busy) continue;
+      const r = li.getBoundingClientRect();
+      const x = (r.left + r.width / 2) / innerWidth;
+      li.classList.toggle('on', near && x > -0.1 && x < 0.84 && !!li.querySelector('path'));
+    }
+  };
+
+  const report = () => {
+    queued = 0;
+    const vh = innerHeight;
+    const narrow = innerWidth < 900;
+    root.classList.toggle('moved', scrollY > 20);
+    const [to] = stands.map((s) => s(vh, narrow));
+    slide(vh, !held.matches);
+    const at = place();
+    const now = to! > 0 ? to! - 1 : Math.max(0, Math.min(last, Math.floor(at + 0.2)));
+    steps.forEach((s, i) => {
+      s.classList.toggle('on', i === now);
+      s.classList.toggle('gone', i < now);
+      s.inert = !narrow && i !== now;
+      tabs[i]!.style.setProperty('--p', String(clamp(at + 0.2 - i)));
+    });
+  };
+  report();
+  // Text first; the sculptures are set up right after it is on screen.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      stands[0]!(innerHeight, innerWidth < 900, true);
+      report();
+    }),
+  );
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', later);
+  cards.addEventListener('scroll', later, { passive: true });
+  document.addEventListener('visibilitychange', report);
+  addEventListener(
+    'pointermove',
+    (e) => {
+      [pointer.x, pointer.y] = [e.clientX, e.clientY];
+      later();
+    },
+    { passive: true },
+  );
+
+  document.querySelector('#theme')!.addEventListener('click', () => {
+    const light = root.classList.toggle('light');
+    try {
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+    } catch {}
+    [ink, blue] = [rgb('--ink'), rgb('--blue')];
+    report();
+  });
+
+  // Wheel steps glide to a stop instead of jumping. Touch, keys and links keep their own scrolling.
+  let goal = 0;
+  let spot = 0;
+  let then = 0;
+  let gliding = 0;
+  const glide = (now: number) => {
+    spot += (goal - spot) * (1 - Math.exp(-Math.min(50, now - then) / 95));
+    then = now;
+    const done = Math.abs(goal - spot) < 0.5;
+    if (done) spot = goal;
+    scrollTo({ top: spot, behavior: 'instant' });
+    gliding = done ? 0 : requestAnimationFrame(glide);
+  };
+  const halt = () => {
+    cancelAnimationFrame(gliding);
+    gliding = 0;
+  };
+  addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.shiftKey || still.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY))
+        return;
+      e.preventDefault();
+      if (!gliding) {
+        goal = spot = scrollY;
+        then = performance.now();
+        gliding = requestAnimationFrame(glide);
+      }
+      const step = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + e.deltaY * step));
+    },
+    { passive: false },
+  );
+  addEventListener('keydown', halt);
+  addEventListener('pointerdown', halt);
+
+  // Pointing at a machine, or tapping it, makes it do its work again.
+  machines.forEach((li) => {
+    const svg = li.querySelector('svg')!;
+    const again = () => {
+      if (!li.classList.contains('on') || li.dataset.busy) return;
+      li.dataset.busy = '1';
+      li.classList.remove('on');
+      setTimeout(() => {
+        delete li.dataset.busy;
+        report();
+      }, 900);
+    };
+    svg.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && again());
+    svg.addEventListener('click', again);
+  });
+
+  // A sideways swipe on the held row moves it too, by scrolling the page.
+  let swipe = 0;
+  row.addEventListener('pointerdown', (e) => (swipe = e.clientX));
+  row.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || !held.matches) return;
+    scrollBy({ top: (swipe - e.clientX) * 1.4, behavior: 'instant' });
+    swipe = e.clientX;
+  });
+
+  // The drawings are fetched shortly before they are needed.
+  const watch = new IntersectionObserver(
+    async ([seen]) => {
+      if (!seen!.isIntersecting) return;
+      watch.disconnect();
+      const all: Record<string, string> = await (await fetch('/drawings.json')).json();
+      sheet
+        .querySelectorAll<SVGElement>('[data-draw]')
+        .forEach((d) => (d.innerHTML = all[d.dataset.draw!]!));
+      report();
+    },
+    { rootMargin: '1800px' },
+  );
+  watch.observe(sheet);
+
+  const clock = document.querySelector('#clock')!;
+  const tick = () =>
+    (clock.textContent = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date()));
+  tick();
+  setInterval(tick, 15000);
+
+  // Pointing at a job lights its months.
+  const years = document.querySelector<HTMLElement>('#before')!;
+  years.querySelectorAll<HTMLElement>('li[data-job]').forEach((li) => {
+    li.addEventListener('pointerenter', () => (years.dataset.on = li.dataset.job));
+    li.addEventListener('pointerleave', () => delete years.dataset.on);
+  });
+</script>
+
+<style>
+  .figure {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 80vw;
+    /* whole pixels, or the browser resamples the squares and softens them */
+    width: round(80vw, 4px);
+    height: 100vh;
+    pointer-events: none;
+  }
+  header {
+    position: fixed;
+    z-index: 3;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 76px;
+    padding: 0 var(--gut);
+    border-bottom: 1px solid transparent;
+    font-size: 16px;
+    transition:
+      background 0.3s,
+      border-color 0.3s;
+  }
+  :global(.moved) header {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  header a {
+    padding: 8px 0;
+    text-decoration: none;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font: 15px var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .mark i {
+    width: 11px;
+    height: 11px;
+    background: var(--blue);
+  }
+  header nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+  header .pill {
+    padding: 8px 18px;
+    border-radius: 99px;
+    background: var(--line);
+    transition: background 0.2s;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  #theme {
+    padding: 12px 0;
+  }
+  #theme i {
+    display: block;
+    width: 40px;
+    height: 22px;
+    border: 1px solid var(--soft);
+    border-radius: 99px;
+  }
+  #theme i::before {
+    content: '';
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 3px;
+    border-radius: 50%;
+    background: var(--ink);
+    translate: 18px;
+    transition: translate 0.3s;
+  }
+  :global(.light) #theme i::before {
+    translate: 0;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+  }
+  section {
+    position: relative;
+    padding: 0 var(--gut);
+    scroll-margin-top: 0;
+  }
+  #top,
+  #contact {
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+  }
+  section:focus {
+    outline: 0;
+  }
+  .slot,
+  .figure + .figure {
+    display: none;
+  }
+  .say {
+    width: 46vw;
+    max-width: 700px;
+  }
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 11px;
+    border-radius: 50%;
+    background: var(--ink);
+    vertical-align: 1px;
+  }
+  time {
+    margin-left: 16px;
+    color: var(--ink);
+  }
+  h1 {
+    margin: 30px 0 30px;
+    font-size: clamp(40px, 4.25vw, 74px);
+  }
+  h2 {
+    font-size: clamp(38px, 4.3vw, 72px);
+    line-height: 1.04;
+  }
+  h1 em,
+  h2 em {
+    display: block;
+  }
+  .lead {
+    max-width: 31em;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    margin-top: 38px;
+  }
+  .button {
+    padding: 14px 25px 15px;
+    border-radius: 99px;
+    background: #006efa;
+    color: #fff;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .button:hover {
+    background: #005fdb;
+  }
+  .button.plain {
+    background: var(--line);
+    color: var(--ink);
+  }
+  header .pill:hover,
+  .button.plain:hover {
+    background: #006efa;
+    color: #fff;
+  }
+  #contact .go {
+    gap: 12px;
+  }
+  .quiet {
+    text-decoration-color: var(--soft);
+  }
+  dl {
+    margin: 0;
+  }
+  dd {
+    margin: 0;
+  }
+  .say dl {
+    margin-top: 40px;
+    max-width: 560px;
+    border-bottom: 1px solid var(--line);
+  }
+  .say dl div {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .step .say > .mono {
+    display: flex;
+    justify-content: space-between;
+    max-width: 560px;
+    margin-bottom: 26px;
+  }
+  .step h2 {
+    margin-bottom: 28px;
+  }
+  .step .lead {
+    max-width: 560px;
+  }
+
+  /* Work: one frame that stays put while its contents change */
+  @media (min-width: 900px) {
+    :global(.js) #work {
+      height: 820vh;
+    }
+    :global(.js) .stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      min-height: 620px;
+      overflow: clip;
+    }
+    :global(.js) .step {
+      position: absolute;
+      inset: 76px 0 86px;
+      display: flex;
+      align-items: center;
+      visibility: hidden;
+      transition: visibility 0s 0.35s;
+    }
+    :global(.js) .step.on {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    :global(.js) .step .say > * {
+      opacity: 0;
+      translate: 0 22px;
+      transition:
+        opacity 0.3s,
+        translate 0.35s cubic-bezier(0.4, 0, 1, 1);
+    }
+    :global(.js) .step.gone .say > * {
+      translate: 0 -22px;
+    }
+    :global(.js) .step.on .say > * {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 0.6s calc(0.22s + var(--n, 0) * 0.07s),
+        translate 0.8s calc(0.22s + var(--n, 0) * 0.07s) cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .say > :nth-child(2) {
+      --n: 1;
+    }
+    .say > :nth-child(3) {
+      --n: 2;
+    }
+    .say > :nth-child(4) {
+      --n: 3;
+    }
+  }
+  .index {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    :global(.js) .index {
+      position: absolute;
+      inset: auto var(--gut) 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      height: 86px;
+    }
+  }
+  .index button {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+    font-size: 16px;
+    text-align: left;
+  }
+  .index button:hover {
+    color: var(--ink);
+  }
+  .index i {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+
+  /* What I build: six cards, each with a machine that works while it is on screen */
+  #build {
+    padding: 0;
+  }
+  .intro {
+    padding: 0 var(--gut);
+  }
+  .intro .lead {
+    margin: 14px 0 0;
+  }
+  .cards {
+    display: flex;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards li {
+    --card: color-mix(in srgb, var(--ink) 4%, var(--bg));
+    flex: none;
+    width: min(41vw, 620px);
+    padding: 0 34px 36px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+    overflow: clip;
+  }
+  .cards svg {
+    display: block;
+    width: calc(100% + 68px);
+    height: clamp(210px, 37vh, 430px);
+    margin: 0 -34px;
+    padding: 34px 34px 0;
+    overflow: visible;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .cards .mono {
+    margin: 24px 0 0;
+  }
+  .cards h3 {
+    margin: 10px 0 12px;
+    font-size: clamp(27px, 2.2vw, 38px);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .cards p {
+    margin: 0;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .along {
+    height: 1px;
+    margin: 0 var(--gut);
+    background: linear-gradient(var(--ink) 0 0) no-repeat 0 / calc(var(--p, 0) * 100%) var(--line);
+  }
+  /* The sideways distance and a little more for the rests, set here so links know the page's full length. */
+  @media (min-width: 900px), (min-height: 541px) {
+    #build {
+      --card-w: min(41vw, 620px);
+      --gaps: 110px;
+      --ease: 1.12;
+    }
+    :global(.js) #build {
+      height: calc(
+        100svh + var(--ease) * (2 * var(--gut) + 6 * var(--card-w) + var(--gaps) - 100vw)
+      );
+    }
+    .hold {
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-columns: 100%;
+      align-content: center;
+      gap: clamp(20px, 4vh, 44px);
+      height: 100svh;
+      padding-top: 76px;
+      overflow: clip;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      padding: 0 var(--gut);
+      touch-action: pan-y;
+      will-change: transform;
+    }
+    :global(html:not(.js)) .row {
+      width: auto;
+      overflow-x: auto;
+    }
+    .cards li {
+      width: var(--card-w);
+    }
+  }
+  @media (min-width: 900px) {
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 40px;
+    }
+    .intro em {
+      display: inline;
+    }
+    .intro .lead {
+      margin: 0;
+    }
+  }
+  .cards svg :global(*) {
+    fill: none;
+    stroke: currentColor;
+    vector-effect: non-scaling-stroke;
+  }
+  .cards svg :global(.t) {
+    stroke-dasharray: 4 3;
+    opacity: 0.38;
+  }
+  .cards svg :global(.h) {
+    opacity: 0.5;
+  }
+  .cards svg :global(.s) {
+    fill: var(--card);
+  }
+  .cards svg :global(.b) {
+    fill: color-mix(in srgb, var(--blue) 25%, var(--card));
+    stroke: color-mix(in srgb, var(--blue) 55%, var(--blue-text));
+    transition: fill 0.4s;
+  }
+  .cards .on :global(.b) {
+    fill: var(--blue);
+  }
+
+  /* How each part moves */
+  .cards svg :global(.m) {
+    transition: transform 1.7s cubic-bezier(0.45, 0, 0.15, 1) 0.15s;
+  }
+  .cards svg :global(.stone),
+  .cards svg :global(.key) {
+    transform: translate(var(--x), var(--y));
+    transition-duration: 0.9s;
+  }
+  .cards .on :global(.stone),
+  .cards .on :global(.key) {
+    transform: none;
+  }
+  .cards .on :global(.key) {
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1.25) 0.85s;
+  }
+  .cards svg :global(.spin) {
+    animation: spin var(--s) linear infinite paused;
+  }
+  .cards svg :global(.back) {
+    animation-direction: reverse;
+  }
+  .cards .on :global(.spin) {
+    animation-play-state: running;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .cards .on :global(.lift) {
+    transform: translateY(-34px);
+  }
+  .cards .on :global(.pull) {
+    transform: translateY(68px);
+  }
+  .cards .on :global(.left) {
+    transform: scaleY(0.6852);
+  }
+  .cards .on :global(.mid) {
+    transform: scaleY(0.4516);
+  }
+  .cards .on :global(.right) {
+    transform: scaleY(2.4783);
+  }
+  .cards .on :global(.turn) {
+    transform: rotate(150deg);
+  }
+  .cards .on :global(.roll) {
+    transform: rotate(75deg);
+  }
+  .cards .on :global(.rule) {
+    transform: rotate(-118deg);
+  }
+  .cards .on :global(.sky) {
+    transform: rotate(64deg);
+  }
+  /* One turn of the crank moves every pocket of water one step up the tube. */
+  .cards svg :global(.carry) {
+    animation: carry 2.4s linear infinite paused;
+  }
+  .cards svg :global(.crank) {
+    animation: crank 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate paused;
+  }
+  .cards .on :global(.carry),
+  .cards .on :global(.crank) {
+    animation-play-state: running;
+  }
+  .cards .on :global(.low) {
+    transform: translateY(15px);
+    transition-duration: 9s;
+  }
+  .cards .on :global(.high) {
+    transform: translateY(-17px);
+    transition-duration: 9s;
+  }
+  .cards svg :global(.pour) {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .cards .on :global(.pour) {
+    opacity: 1;
+  }
+  @keyframes carry {
+    to {
+      transform: translateX(34px);
+    }
+  }
+  @keyframes crank {
+    to {
+      transform: scaleY(-1);
+    }
+  }
+  .cards svg :global(.shade) {
+    transform: rotate(158deg);
+  }
+  .cards .on :global(.shade) {
+    transform: rotate(22deg);
+    transition-duration: 2.6s;
+  }
+  .cards .on :global(.sun) {
+    transform: rotate(-90deg);
+    transition-duration: 2.6s;
+  }
+
+  /* Experience: one square a month */
+  #before {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 72px 7vw;
+    padding-block: 200px 150px;
+  }
+  .head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 18px 60px;
+  }
+  ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 11px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+  li b {
+    display: block;
+    font-size: 1.25em;
+    line-height: 1.3;
+  }
+  li i {
+    width: 11px;
+    height: 11px;
+  }
+  .years,
+  .years div {
+    display: grid;
+    gap: 6px;
+  }
+  .years div {
+    grid-template-columns: 58px repeat(12, 1fr);
+    align-items: center;
+  }
+  .years div:first-child {
+    text-align: center;
+  }
+  .years i {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: opacity 0.25s;
+  }
+  i[data-job] {
+    --tone: 100%;
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--ink) var(--tone), var(--bg));
+  }
+  i[data-job='1'] {
+    --tone: 62%;
+  }
+  i[data-job='2'] {
+    --tone: 38%;
+  }
+  i[data-job='3'] {
+    --tone: 22%;
+  }
+  .years .now {
+    background: var(--blue);
+  }
+  #before[data-on='0'] .years [data-job]:not([data-job='0']),
+  #before[data-on='1'] .years [data-job]:not([data-job='1']),
+  #before[data-on='2'] .years [data-job]:not([data-job='2']),
+  #before[data-on='3'] .years [data-job]:not([data-job='3']) {
+    opacity: 0.25;
+  }
+  .also {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5vw;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+  .also dt {
+    margin-bottom: 12px;
+  }
+  .also dd {
+    color: var(--ink);
+    font-size: 0.94em;
+    text-wrap: pretty;
+  }
+  /* Leaves room for the footer, so the Contact link lands with both on screen. */
+  @media (min-width: 900px) {
+    #contact {
+      min-height: calc(100vh - 92px);
+    }
+  }
+  #contact .lead {
+    margin-top: 28px;
+  }
+  footer {
+    min-height: 92px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 30px;
+    margin: 0 var(--gut);
+    padding: 26px 0 34px;
+    border-top: 1px solid var(--line);
+  }
+  footer a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  footer span a + a {
+    margin-left: 26px;
+  }
+
+  @media (max-width: 899px) {
+    :global(:root) {
+      --fig: round(min(76vw, 33svh), 3px);
+    }
+    .figure {
+      left: 0;
+      width: 100%;
+      height: var(--fig);
+      position: absolute;
+      display: block !important;
+    }
+    header {
+      height: 62px;
+    }
+    header nav {
+      gap: 16px;
+    }
+    header nav > a:not(.pill) {
+      display: none;
+    }
+    #top,
+    #contact,
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-height: 0;
+      padding-top: 30px;
+    }
+    #work {
+      scroll-margin-top: 56px;
+    }
+    #top {
+      padding-top: 92px;
+    }
+    h1 {
+      margin: 20px 0;
+      font-size: clamp(36px, 11vw, 60px);
+    }
+    h1 br {
+      display: none;
+    }
+    .slot {
+      display: block;
+      height: var(--fig);
+      flex: none;
+      margin: 40px calc(var(--gut) * -1) 0;
+    }
+    .say {
+      width: auto;
+    }
+    .say dl div {
+      grid-template-columns: 96px 1fr;
+    }
+    #build {
+      --card-w: min(82vw, 420px);
+      --gaps: 70px;
+      --ease: 1.4;
+    }
+    .hold {
+      padding-top: 62px;
+    }
+    .cards {
+      gap: 14px;
+    }
+    .cards li {
+      padding: 0 24px 24px;
+    }
+    .cards svg {
+      width: calc(100% + 48px);
+      height: min(60vw, 28svh);
+      margin: 0 -24px;
+      padding: 22px 24px 0;
+    }
+    .cards .mono {
+      margin-top: 18px;
+    }
+    #before {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 72px;
+    }
+    ol li {
+      padding: 14px 0;
+    }
+    .years,
+    .years div {
+      gap: 4px;
+    }
+    .years div {
+      grid-template-columns: 40px repeat(12, 1fr);
+    }
+    .also {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 760px) {
+    :global(:root) {
+      --fig: round(min(76vw, 27svh), 3px);
+    }
+    #top {
+      padding-top: 78px;
+    }
+    h1 {
+      margin: 14px 0;
+      font-size: clamp(32px, 10vw, 56px);
+    }
+    #top .go {
+      margin-top: 20px;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 640px) {
+    .intro .lead {
+      display: none;
+    }
+    .hold {
+      gap: 14px;
+    }
+    .cards svg {
+      height: 15svh;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 540px) {
+    .hold {
+      padding-top: 72px;
+    }
+    .cards {
+      padding: 28px var(--gut);
+      overflow-x: auto;
+      scroll-padding: 0 var(--gut);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .cards li {
+      width: min(82vw, 420px);
+      scroll-snap-align: start;
+    }
+    .cards svg {
+      height: 46vh;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cards svg :global(*),
+    .step .say > * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
