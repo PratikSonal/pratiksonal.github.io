@@ -1,0 +1,189 @@
+---
+import { jobs } from '../data/home';
+
+// One square a month, from the year of the first job to the year this is built in.
+const today = new Date().toISOString().slice(0, 7);
+const [firstYear, thisYear] = [jobs.at(-1)!.from, today].map((month) => Number(month.slice(0, 4)));
+const years = Array.from({ length: thisYear! - firstYear! + 1 }, (_, y) => {
+  const year = firstYear! + y;
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const key = `${year}-${String(m + 1).padStart(2, '0')}`;
+    const job = jobs.findIndex(({ from, to }) => key >= from && key <= (to || today));
+    return { job: job < 0 ? undefined : job, now: key === today };
+  });
+  return { year, months };
+});
+---
+
+<section id="before">
+  <div class="head">
+    <h2>
+      How I got here, <em>month by month.</em>
+    </h2>
+    <p class="lead">One square is one month. Point at a job to find it.</p>
+  </div>
+  <ol>
+    {jobs.map((job, i) => (
+      <li data-job={i}>
+        <i data-job={i} />
+        <span>
+          <b>{job.at}</b>
+          {job.role}
+        </span>
+        <span class="mono">
+          {job.from.slice(0, 4)} – {job.to.slice(0, 4) || 'now'}
+        </span>
+      </li>
+    ))}
+  </ol>
+  <div class="years" aria-hidden="true">
+    <div class="mono">
+      <span></span>
+      {[...'JFMAMJJASOND'].map((initial) => (
+        <span>{initial}</span>
+      ))}
+    </div>
+    {years.map(({ year, months }) => (
+      <div>
+        <span class="mono">{year}</span>
+        {months.map((month) => (
+          <i data-job={month.job} class:list={{ now: month.now }} />
+        ))}
+      </div>
+    ))}
+  </div>
+  <dl class="also">
+    <div>
+      <dt class="mono">works with</dt>
+      <dd>
+        React, TypeScript, Redux, TanStack Query, React Flow, Tailwind CSS, Storybook, Webpack,
+        Vite, Vitest and Turborepo.
+      </dd>
+    </div>
+    <div>
+      <dt class="mono">studied</dt>
+      <dd>B.Tech in computer science and engineering, ITER, Bhubaneswar, 2019 to 2023.</dd>
+    </div>
+  </dl>
+</section>
+
+<style is:global>
+  /* Experience: one square a month */
+  #before {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 72px 7vw;
+    padding-block: 200px 150px;
+  }
+  .head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 18px 60px;
+  }
+  ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 11px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+  li b {
+    display: block;
+    font-size: 1.25em;
+    line-height: 1.3;
+  }
+  li i {
+    width: 11px;
+    height: 11px;
+  }
+  .years,
+  .years div {
+    display: grid;
+    gap: 6px;
+  }
+  .years div {
+    grid-template-columns: 58px repeat(12, 1fr);
+    align-items: center;
+  }
+  .years div:first-child {
+    text-align: center;
+  }
+  .years i {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: opacity 0.25s;
+  }
+  i[data-job] {
+    --tone: 100%;
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--ink) var(--tone), var(--bg));
+  }
+  i[data-job='1'] {
+    --tone: 62%;
+  }
+  i[data-job='2'] {
+    --tone: 38%;
+  }
+  i[data-job='3'] {
+    --tone: 22%;
+  }
+  .years .now {
+    background: var(--blue);
+  }
+  #before[data-on='0'] .years [data-job]:not([data-job='0']),
+  #before[data-on='1'] .years [data-job]:not([data-job='1']),
+  #before[data-on='2'] .years [data-job]:not([data-job='2']),
+  #before[data-on='3'] .years [data-job]:not([data-job='3']) {
+    opacity: 0.25;
+  }
+  .also {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5vw;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+  .also dt {
+    margin-bottom: 12px;
+  }
+  .also dd {
+    color: var(--ink);
+    font-size: 0.94em;
+    text-wrap: pretty;
+  }
+  @media (max-width: 899px) {
+    #before {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 72px;
+    }
+    ol li {
+      padding: 14px 0;
+    }
+    .years,
+    .years div {
+      gap: 4px;
+    }
+    .years div {
+      grid-template-columns: 40px repeat(12, 1fr);
+    }
+    .also {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+  }
+</style>

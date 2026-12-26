@@ -1,0 +1,45 @@
+---
+import { site } from '../data/site';
+
+const { linkedin, github, resume } = site.links;
+---
+
+<footer class="mono">
+  <span>© {new Date().getFullYear()} Pratik Sonal</span>
+  <span>
+    <a href={linkedin} target="_blank">
+      LinkedIn ↗
+    </a>
+    <a href={github} target="_blank">
+      GitHub ↗
+    </a>
+    <a href={resume} target="_blank">
+      Résumé ↗
+    </a>
+  </span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+<style is:global>
+  footer {
+    min-height: 92px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 30px;
+    margin: 0 var(--gut);
+    padding: 26px 0 34px;
+    border-top: 1px solid var(--line);
+  }
+  footer a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  footer span a + a {
+    margin-left: 26px;
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import { site } from '../data/site';
+
+const { linkedin, resume } = site.links;
+---
+
+<section id="contact" data-fig="0">
+  <div class="say">
+    <h2>
+      Something to build? <em>Let's talk.</em>
+    </h2>
+    <p class="go">
+      <a class="button" href={`mailto:${site.email}`}>
+        {site.email}
+      </a>
+      <a class="button plain" href={linkedin} target="_blank">
+        LinkedIn
+      </a>
+      <a class="button plain" href={resume} target="_blank">
+        Résumé
+      </a>
+    </p>
+  </div>
+  <div class="slot"></div>
+</section>
+
+<style is:global>
+  #contact .go {
+    gap: 12px;
+  }
+  /* Leaves room for the footer, so the Contact link lands with both on screen. */
+  @media (min-width: 900px) {
+    #contact {
+      min-height: calc(100vh - 92px);
+    }
+  }
+  #contact .lead {
+    margin-top: 28px;
+  }
+</style>
