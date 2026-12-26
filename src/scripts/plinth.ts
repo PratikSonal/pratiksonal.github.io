@@ -13,6 +13,8 @@ interface State {
   blue: number[];
   still: boolean;
   shown: boolean;
+  /** 1 beside the text on desktop, 0 below it on phones. */
+  wide: number;
   /** Which place on the page the canvas is in; reported back once it has been drawn for there. */
   seat: number;
 }
@@ -118,6 +120,7 @@ function chisel(desk: Desk) {
       gl.uniform2f(carve.u('uN'), nx, ny);
       gl.uniform2f(carve.u('uLook'), look[0]!, look[1]!);
       gl.uniform1f(carve.u('uT'), t);
+      gl.uniform1f(carve.u('uW'), s.wide);
       const age = s.still ? 0 : (now - first) / 1000 - 2;
       if (age > over) {
         if (over) next();
@@ -131,25 +134,50 @@ function chisel(desk: Desk) {
       gl.uniform3fv(carve.u('uS'), side);
       gl.uniform4f(
         carve.u('uV'),
-        0.34 * (between(0, 0.9) - between(spun + 0.4, spun + 1.2)),
-        1.2 * (between(0.6, 1.4) - between(spun - 0.2, spun + 0.6)),
+        (s.wide ? 0.34 : 0.13) * (between(0, 0.9) - between(spun + 0.4, spun + 1.2)),
+        (s.wide ? 1.2 : 0.6) * (between(0.6, 1.4) - between(spun - 0.2, spun + 0.6)),
         angle,
         angle * (1 - 4 * rounds),
       );
       gl.uniform1f(carve.u('uUp'), s.still ? 1 : 1 - (1 - Math.min(1, (now - first) / 1800)) ** 2);
-      gl.uniform1i(carve.u('uA'), s.a);
-      gl.uniform1i(carve.u('uB'), s.b);
+      // The page opens the way figures change: the first one forms around its blue piece.
+      let { a, b, k } = s;
+      const up = s.still ? 1 : Math.min(1, (now - first) / 1200);
+      if (up < 1) [a, b, k] = [-1, a, up];
+      if (k && a < 0) k = 0.5 + k / 2;
+      if (b < 0) k /= 2;
+      gl.uniform1i(carve.u('uA'), a);
+      gl.uniform1i(carve.u('uB'), b);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (k) {
+        // Where the blue piece is in both figures, and how large: read from what was just drawn.
+        const cells = new Uint8Array(nx * ny * 4);
+        gl.readPixels(0, 0, nx, ny, gl.RGBA, gl.UNSIGNED_BYTE, cells);
+        const [p, q] = [1, 3].map((g) => {
+          let [x, y, n] = [0, 0, 0];
+          for (let i = 0; i < nx * ny; i++)
+            if (cells[i * 4 + g]! > 127) {
+              x += i % nx;
+              y += Math.floor(i / nx);
+              n++;
+            }
+          return n && [x / n + 0.5, y / n + 0.5, Math.sqrt(n)];
+        });
+        gl.useProgram(set.p);
+        gl.uniform3fv(set.u('uP'), p || q || [0, 0, 1]);
+        gl.uniform3fv(set.u('uQ'), q || p || [0, 0, 1]);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, s.w, s.h);
       gl.useProgram(set.p);
       gl.uniform2f(set.u('uN'), nx, ny);
       gl.uniform2f(set.u('uPt'), point[0]!, point[1]!);
       gl.uniform1f(set.u('uC'), s.cell);
-      gl.uniform1f(set.u('uK'), s.k);
+      gl.uniform1f(set.u('uW'), s.wide);
+      gl.uniform1f(set.u('uK'), k);
       gl.uniform1f(set.u('uF'), (s.a < 0 ? 0 : 1 - s.k) + (s.b < 0 ? 0 : s.k));
       gl.uniform1f(set.u('uT'), t);
-      gl.uniform1f(set.u('uIn'), s.still ? 1 : 1 - (1 - Math.min(1, (now - first) / 900)) ** 3);
+      gl.uniform1f(set.u('uIn'), up);
       gl.uniform3fv(set.u('uInk'), s.ink);
       gl.uniform3fv(set.u('uBlue'), s.blue);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
