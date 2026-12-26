@@ -104,6 +104,11 @@ small,
   font: 400 clamp(13px, 0.92vw, 15px) / 1.6 var(--mono);
   color: var(--soft);
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

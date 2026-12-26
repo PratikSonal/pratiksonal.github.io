@@ -165,10 +165,10 @@ a*=step(.5,a.y)*(1.-q);b*=step(.5,b.y)*q;
 if(a.y+b.y>.01+.98*h2)v=vec2((a.x+b.x)/(a.y+b.y),1.);}
 float on=step(grain(c)*.8+.06,v.x);
 vec2 i=mod(px,uC);
-bool D=uInk.r>.5;vec3 T=D?uInk:vec3(1.);float a=step(.01,v.x);
-vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(D?vec3(.21,.21,.23):vec3(.2,.23,.29),mix(D?vec3(.6,.59,.57):vec3(.64,.69,.77),T,smoothstep(.2,.32,v.y)),on);
+float D=clamp(uInk.r*1.18-.08,0.,1.);vec3 T=mix(vec3(1.),vec3(.92,.91,.88),D);float a=step(.01,v.x);
+vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(mix(vec3(.2,.23,.29),vec3(.21,.21,.23),D),mix(mix(vec3(.64,.69,.77),vec3(.6,.59,.57),D),T,smoothstep(.2,.32,v.y)),on);
 vec2 C=floor(c/4.),e=(fract(px/uC/4.)-.5);float H=hash(C+.3),w=.5+.5*sin(uT*(.3+H)+H*40.);
 vec2 r=(C*4.+2.)/uN-.5;float field=(uW>0.?smoothstep(-.5,.05,r.x):smoothstep(.49,.25,abs(r.y)))*(step(.72,H)*w*.115+exp(-dot(pt,pt)/420.)*.16*H);
-float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF*(D?1.:4.);
+float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF*mix(4.,1.,D);
 a*=step(max(i.x,i.y),uC-max(1.,floor(uC*.18)));o=vec4(col*a+T*bg*(1.-a),a+bg*(1.-a));
 }`;

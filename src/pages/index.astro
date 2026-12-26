@@ -453,7 +453,8 @@ const months = years.flatMap((y) =>
     let seat = turn;
     // The place the canvas was last drawn for. Until that catches up with a move, the canvas stays
     // hidden, or the previous figure would flash in the new place.
-    let drawn = turn;
+    // The second canvas starts later, so its first figure waits until there is something to see.
+    let drawn = -turn;
     const change = (goal: number) => {
       const now = performance.now();
       if (still.matches) [from, to, part] = [goal, goal, 1];
@@ -542,6 +543,31 @@ const months = years.flatMap((y) =>
   const machines = [...cards.querySelectorAll('li')];
   const held = matchMedia('(min-width: 900px), (min-height: 541px)');
   const hold = sheet.querySelector<HTMLElement>('.hold')!;
+  // On phones one machine fills the screen. The row moves with the scrolling, slower near each
+  // machine, and once the scrolling stops it glides on to the nearest one.
+  let [spotted, aim, lies, rest, stepped, drifting] = [-1, 0, 0, 0, 0, 0];
+  const follow = (n: number, travel: number) => {
+    const drift = (now: number) => {
+      lies += (aim - lies) * (1 - Math.exp(-Math.min(50, now - stepped) / 70));
+      stepped = now;
+      if (Math.abs(aim - lies) < 0.001) lies = aim;
+      row.style.transform = `translate3d(${((-lies * travel) / (machines.length - 1)).toFixed(1)}px,0,0)`;
+      drifting = lies === aim ? 0 : requestAnimationFrame(drift);
+      if (!drifting) later();
+    };
+    const go = (to: number) => {
+      aim = to;
+      if (still.matches) lies = aim = Math.round(n);
+      if (drifting) return;
+      stepped = performance.now();
+      drift(stepped + 16);
+    };
+    if (n + travel === spotted) return;
+    spotted = n + travel;
+    clearTimeout(rest);
+    rest = window.setTimeout(() => go(Math.round(n)), 160);
+    go(n - 0.12 * Math.sin(2 * Math.PI * n));
+  };
   const slide = (vh: number, narrow: boolean) => {
     const top = sheet.getBoundingClientRect().top;
     if (top > vh * 2) return;
@@ -551,13 +577,8 @@ const months = years.flatMap((y) =>
     const room = sheet.offsetHeight - hold.offsetHeight;
     // A short rest at both ends, so the first and last card can be read.
     const p = narrow ? cards.scrollLeft / travel : clamp((-top / room - 0.05) / 0.9);
-    // On phones one machine fills the screen: the row leans with the finger, then settles on the next.
-    const n = p * (machines.length - 1);
-    const q =
-      innerWidth < 900
-        ? (Math.round(n) + 0.4 * (n - Math.round(n)) ** 3) / (machines.length - 1)
-        : p;
-    row.style.transform = narrow ? '' : `translate3d(${-Math.round(q * travel)}px,0,0)`;
+    if (!narrow && innerWidth < 900) follow(p * (machines.length - 1), travel);
+    else row.style.transform = narrow ? '' : `translate3d(${-Math.round(p * travel)}px,0,0)`;
     sheet.style.setProperty('--p', p.toFixed(4));
     const near = cards.getBoundingClientRect().top < vh * 0.7;
     for (const li of machines) {
@@ -590,6 +611,8 @@ const months = years.flatMap((y) =>
     setTimeout(() => {
       stands[0]!(innerHeight, innerWidth < 900, true);
       report();
+      // Phones: have the second canvas ready before the reader gets there.
+      setTimeout(() => innerWidth < 900 && stands[1]!(innerHeight, true, true), 2500);
     }),
   );
   addEventListener('scroll', later, { passive: true });
@@ -606,12 +629,17 @@ const months = years.flatMap((y) =>
   );
 
   document.querySelector('#theme')!.addEventListener('click', () => {
-    const light = root.classList.toggle('light');
-    try {
-      localStorage.setItem('theme', light ? 'light' : 'dark');
-    } catch {}
-    [ink, blue] = [rgb('--ink'), rgb('--blue')];
-    report();
+    const swap = () => {
+      const light = root.classList.toggle('light');
+      try {
+        localStorage.setItem('theme', light ? 'light' : 'dark');
+      } catch {}
+      [ink, blue] = [rgb('--ink'), rgb('--blue')];
+      report();
+    };
+    // One theme fades into the other, sculptures included; at once where that is not possible or wanted.
+    if (still.matches || !document.startViewTransition) swap();
+    else document.startViewTransition(swap);
   });
 
   // Wheel steps glide to a stop instead of jumping. Touch, keys and links keep their own scrolling.
@@ -1609,10 +1637,7 @@ const months = years.flatMap((y) =>
       --card-w: calc(100vw - 2 * var(--gut));
     }
     .js #build {
-      height: 320svh;
-    }
-    .row {
-      transition: transform 0.55s cubic-bezier(0.3, 0, 0.1, 1);
+      height: 360svh;
     }
     .hold {
       padding-top: 62px;
@@ -1721,7 +1746,6 @@ const months = years.flatMap((y) =>
     #menu i,
     .links,
     .links > a,
-    .row,
     .cards svg *,
     .step .say > * {
       animation: none !important;
