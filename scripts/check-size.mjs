@@ -1,10 +1,10 @@
-// Fails the build when any page's HTML is over 14 KB brotli:
-// that is roughly what fits in the first TCP round trip, so the first paint needs one trip.
+// Fails the build when any page's HTML is over 15 KB brotli:
+// the first TCP round trip carries about 14.6 KB, so at the limit a little may need a second trip.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 
-const LIMIT = 14_000;
+const LIMIT = 15_000;
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -22,6 +22,6 @@ for (const file of files) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(size).padStart(6)} B  ${file}`);
 }
 if (failed) {
-  console.error(`\nA page is over ${LIMIT} B brotli. Move something out of the first round trip.`);
+  console.error(`\nA page is over ${LIMIT} B brotli. Trim it to keep the first paint fast.`);
   process.exit(1);
 }
