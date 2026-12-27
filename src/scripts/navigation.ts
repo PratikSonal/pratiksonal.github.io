@@ -48,6 +48,7 @@ if (visit?.type === 'reload') {
 addEventListener('load', () =>
   setTimeout(() => {
     history.scrollRestoration = 'auto';
-    if (location.hash) tidyAddress();
+    // Only for the page's own parts: GoatCounter has a link of its own, #toggle-goatcounter.
+    if (document.getElementById(location.hash.slice(1))) tidyAddress();
   }, 300),
 );

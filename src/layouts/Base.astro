@@ -30,6 +30,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         if (localStorage.theme === 'light') document.documentElement.classList.add('light');
       } catch {}
     </script>
+    <!-- Visit counts, without cookies. Fetched only once the page itself is complete. -->
+    <script is:inline>
+      addEventListener('load', () => {
+        const script = document.createElement('script');
+        script.dataset.goatcounter = 'https://pratiksonal.goatcounter.com/count';
+        script.src = 'https://gc.zgo.at/count.js';
+        document.head.append(script);
+      });
+    </script>
     <script type="speculationrules" is:inline>
       { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
     </script>
