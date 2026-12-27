@@ -1,7 +1,7 @@
 import { CARVE, SET, VERT } from './figures';
 
 /** What to draw. Sizes and places are in the canvas's own pixels. */
-interface Scene {
+export interface Scene {
   width: number;
   height: number;
   /** The side of one square. */
@@ -35,7 +35,7 @@ interface Desk {
 }
 
 /* Runs in a worker, sent there as text: nothing in here may refer to anything outside it. */
-function chisel(desk: Desk) {
+export function chisel(desk: Desk) {
   let scene: Scene | undefined;
   let wake = () => {};
 
