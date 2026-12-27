@@ -23,6 +23,7 @@ export const VERT = `#version 300 es
 void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
 
 /** Pass one: brightness in red; in green, over .5 for blue parts, else a finer tone, for the figures uA and uB.
+ * That tone stops at .4, or the brightest edges of the stone would turn blue.
  * On desktop (uW is 1) the figure keeps to the right 58 of the canvas's 80 vw; the rest is ground.
  * The cube starts from a real puzzle (Slothouber and Graatsma's): six 1x2x2 blocks and three single
  * cubes that only fit one way; three of the blocks are cut in two here. uUp brings the pieces together
@@ -137,7 +138,7 @@ if(f==0||f==1||f==5)l+=.20*ao*max(dot(n,-d),0.);
 l*=mix(.35,1.,smoothstep(.05,.55,dot(n,-d)));
 if(f==0)l+=.27*ao;
 if(m.y==2.)return vec2(.30+.85*l,1.);
-return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),l*.3);}
+return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),min(l*.3,.4));}
 void main(){vec2 n=uN;if(uW>0.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n)/min(n.x,n.y)*1.14;vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}`;
 
 /**
