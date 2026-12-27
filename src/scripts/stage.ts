@@ -14,17 +14,18 @@ const contact = find('#contact');
 const slots = findAll('.slot');
 const pointer = { x: -9999, y: -9999 };
 
-/** Desktop: the figure for where the reader is. */
-const wanted = () => {
-  const top = (part: Element) => part.getBoundingClientRect().top / innerHeight;
-  if (top(contact) < 0.6) return 0;
-  if (top(machines) < 0.8) return NONE;
-  if (top(projects) > 0.5) return 0;
-  return 1 + currentProject();
-};
+const top = (part: Element) => part.getBoundingClientRect().top;
+/** The figure a clicked link leads to, so the ones passed on the way there are left out. */
+let ahead: number | undefined;
+['#top', '#work'].forEach((hash, figure) => {
+  for (const link of findAll(`a[href="${hash}"]`))
+    link.addEventListener('click', () => (ahead = figure));
+});
+for (const type of ['wheel', 'pointerdown', 'keydown'])
+  addEventListener(type, () => (ahead = undefined), { passive: true });
 
 /**
- * One canvas and the figure on it. Desktop uses only the first, fixed beside the text. On phones
+ * One canvas and the figure on it. Desktop uses only the first, beside the text. On phones
  * every part has a place for its figure below its text; the two canvases lie in the page and take
  * turns, one at the even places and one at the odd, so each moves on only when it is out of sight.
  */
@@ -80,15 +81,32 @@ const stand = (canvas: HTMLCanvasElement, turn: number) => {
     return empty;
   };
 
+  /**
+   * Desktop: the canvas leaves the screen with the last project and comes back with the contact
+   * part, so it never lies over what is between them. Returns whether it is far from both.
+   */
+  const follow = () => {
+    const leaving = top(machines) - innerHeight;
+    const arriving = top(contact);
+    const atContact = arriving < 2 * innerHeight;
+    const place = atContact ? slots.length - 1 : 0;
+    const here = atContact || top(projects) > innerHeight / 2 ? 0 : 1 + currentProject();
+    if (here === ahead && !atContact) ahead = undefined;
+    const goal = atContact ? 0 : (ahead ?? here);
+    // Out of sight in between, so there is no change to watch.
+    if (place !== seat) [seat, from, to, progress] = [place, goal, goal, 1];
+    change(goal);
+    const shift = atContact ? Math.max(0, arriving) : Math.min(0, leaving);
+    canvas.style.transform = `translateY(${Math.round(shift)}px)`;
+    canvas.style.opacity = drawnFor === seat ? '' : '0';
+    canvas.style.height = '';
+    return !atContact && leaving < -2 * innerHeight;
+  };
+
   /** Brings the canvas up to date and returns its figure. Drawing begins once `start` is true. */
   return (start = isPhone() && scrollY > 0) => {
     const phone = isPhone();
-    let empty = false;
-    if (phone) empty = settle();
-    else {
-      canvas.style.transform = canvas.style.opacity = canvas.style.height = '';
-      change(wanted());
-    }
+    const empty = phone ? settle() : follow();
     if (start)
       show ??= plinth(canvas, (place) =>
         // two frames on, that drawing is what the screen shows
