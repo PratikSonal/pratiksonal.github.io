@@ -119,7 +119,7 @@ if(f==0||f==1||f==5)l+=.20*ao*max(dot(n,-d),0.);
 l*=mix(.35,1.,smoothstep(.05,.55,dot(n,-d)));
 if(f==0)l+=.27*ao;
 if(m.y==2.)return vec2(.30+.85*l,1.);
-return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),l*.3);}
+return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),min(l*.3,.4));}
 void main(){vec2 n=uN;if(uW>0.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n)/min(n.x,n.y)*1.14;vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}\`,set:\`#version 300 es
 precision highp float;
 uniform sampler2D uG;uniform vec2 uN,uPt;uniform float uC,uK,uT,uIn,uF,uW;uniform vec3 uInk,uBlue,uP,uQ;out vec4 o;
