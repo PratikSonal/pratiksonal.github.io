@@ -13,7 +13,7 @@
  *   uG     the grid from pass one                uC     size of a cell, in pixels
  *   uK     how far a change has come             uP uQ  the blue piece before and after: x, y, size
  *   uPt    the pointer, in pixels                uIn uF how far the page has opened; how much shows
- *   uInk uBlue  the theme's colours
+ *   uInk uBlue  the theme's colours; pass one has uInk too, as on black the cube's top is its brightest side
  * Shapes give the distance from p to their surface: box, cap (a rod from a to b), cyl (upright
  * cylinder), can (one at height y). Figures give that and a material: 1 is stone, 2 is blue.
  * add joins a shape to a figure, map picks the figure F, nor finds the surface's direction, and
@@ -37,7 +37,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
  */
 export const CARVE = `#version 300 es
 precision highp float;precision highp int;
-uniform vec2 uN,uLook;uniform float uT,uUp,uW,uLow;uniform vec3 uS;uniform vec4 uV;uniform mat3 uM;uniform int uA,uB;out vec4 o;
+uniform vec2 uN,uLook;uniform float uT,uUp,uW,uLow;uniform vec3 uS,uInk;uniform vec4 uV;uniform mat3 uM;uniform int uA,uB;out vec4 o;
 int F;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -137,7 +137,7 @@ float l=.80*max(dot(n,L),0.)*clamp(s,0.,1.)+.11*ao+.30*ao*max(dot(n,normalize(ve
 l+=.25*pow(max(dot(reflect(d,n),L),0.),14.)*clamp(s,0.,1.);
 if(f==0||f==1||f==5)l+=.20*ao*max(dot(n,-d),0.);
 l*=mix(.35,1.,smoothstep(.05,.55,dot(n,-d)));
-if(f==0)l+=.27*ao;
+if(f==0)l+=ao*mix(.27,.34*n.y+.06,smoothstep(.2,.8,uInk.r));
 if(m.y==2.)return vec2(.30+.85*l,1.);
 return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),min(l*.3,.4));}
 void main(){vec2 n=uN,q=gl_FragCoord.xy;if(uW>0.){n.x*=.725;q+=n-uN;}else{float f=n.y-uLow-160.;n.y=clamp(f,74.,n.x);q-=vec2(.1*n.x,uLow+max(0.,f-n.y)*.4);}vec2 uv=(2.*q-n)/min(n.x,n.y)*1.14;if(uv.y>1.4){o=vec4(0.);return;}vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}`;
@@ -151,8 +151,9 @@ void main(){vec2 n=uN,q=gl_FragCoord.xy;if(uW>0.){n.x*=.725;q+=n-uN;}else{float 
  * - dust: only empty cells may borrow from the figure, so solid parts stay solid
  * - the gap is counted in whole screen pixels, so it never vanishes on ordinary displays
  * - the ground the figure stands in: larger, fainter squares that come and go
- * - every cell of a figure is filled: pale where lit, dark but never empty where shaded, so the whole
- *   shape shows on black and on paper. On paper (uInk is dark) the stone and the ground are white
+ * - every cell of a figure is filled, so the whole shape shows on black and on paper. On black the stone
+ *   has nine tones, from near black to white, and grain only mixes neighbours. On paper (uInk is dark) a
+ *   cell is pale where lit and dark where shaded, and the ground is white
  * The ground runs to the edges of the screen and fades only towards text: to the left on desktop, and
  * on upright phones along a slant that rises to the right.
  */
@@ -185,7 +186,7 @@ if(a.y+b.y>.01+.98*h2)v=vec2((a.x+b.x)/(a.y+b.y),1.);}
 float on=step(grain(c)*.8+.06,v.x);
 vec2 i=mod(px,uC);
 float D=clamp(uInk.r*1.18-.08,0.,1.);vec3 T=mix(vec3(1.),vec3(.92,.91,.88),D);float a=step(.01,v.x);
-vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(mix(vec3(.2,.23,.29),vec3(.21,.21,.23),D),mix(mix(vec3(.64,.69,.77),vec3(.6,.59,.57),D),T,smoothstep(.2,.32,v.y)),on);
+vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(mix(vec3(.2,.23,.29),mix(vec3(.64,.69,.77),T,smoothstep(.2,.32,v.y)),on),mix(vec3(.12,.12,.135),T,min(1.,floor(v.y*25.+grain(c))/8.)),D*D);
 vec2 C=floor(c/4.),e=(fract(px/uC/4.)-.5);float H=hash(C+.3),w=.5+.5*sin(uT*(.3+H)+H*40.);
 vec2 r=(C*4.+2.)/uN-.5;float field=(uW>0.?smoothstep(-.5,.05,r.x):smoothstep(-.03,.15,.36*r.x-.02-r.y))*(step(.72,H)*w*.115+exp(-dot(pt,pt)/420.)*.16*H);
 float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF*mix(4.,1.,D);
