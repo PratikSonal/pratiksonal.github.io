@@ -4,7 +4,7 @@ import { site } from '../data/site';
 const { linkedin, resume } = site.links;
 ---
 
-<section id="contact" data-fig="0">
+<section id="contact">
   <div class="say">
     <h2>
       Something to build? <em>Let's talk.</em>
@@ -21,7 +21,6 @@ const { linkedin, resume } = site.links;
       </a>
     </p>
   </div>
-  <div class="slot"></div>
 </section>
 
 <style is:global>
@@ -29,12 +28,15 @@ const { linkedin, resume } = site.links;
     gap: 12px;
   }
   /* Leaves room for the footer, so the Contact link lands with both on screen. */
-  @media (min-width: 900px) {
-    #contact {
-      min-height: calc(100vh - 92px);
-    }
+  #contact {
+    min-height: calc(100svh - 92px);
   }
   #contact .lead {
     margin-top: 28px;
+  }
+  @media (max-width: 899px) and (orientation: portrait) {
+    #contact .go {
+      flex-flow: wrap;
+    }
   }
 </style>

@@ -4,6 +4,7 @@ import type { Scene } from './plinth';
 // The 404 page's cube. This imports nothing that the home page uses; see lost-worker.ts for why.
 const canvas = document.querySelector('canvas')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const upright = matchMedia('(max-width: 899px) and (orientation: portrait)');
 const pointer = { x: -9999, y: -9999 };
 
 const colour = (name: string) => {
@@ -20,14 +21,15 @@ const start = () => {
   const show = () => {
     const box = canvas.getBoundingClientRect();
     const density = Math.min(devicePixelRatio || 1, 2);
-    const wide = innerWidth >= 900;
+    const wide = !upright.matches;
     const look = (at: number, size: number) =>
       at < 0 ? 0 : Math.min(1, Math.max(-1, (at / size) * 2 - 1));
     const scene: Scene = {
       width: Math.round(box.width * density),
       height: Math.round(box.height * density),
-      cell: Math.round((wide ? 4 : 2.5) * density),
+      cell: Math.round((innerWidth < 900 ? 2.5 : 4) * density),
       wide,
+      low: wide ? 0 : (canvas.offsetHeight - canvas.parentElement!.offsetHeight) / 2.5,
       from: 0,
       to: 0,
       progress: 0,

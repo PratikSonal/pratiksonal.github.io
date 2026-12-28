@@ -2,8 +2,8 @@
 export const root = document.documentElement;
 /** True when the reader's device asks for less motion. */
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
-/** Narrower than this, the page uses its phone layout. The styles use the same width. */
-export const isPhone = () => innerWidth < 900;
+/** Phones held upright: the text at the top left, the sculpture at the bottom right. The styles ask the same. */
+export const upright = matchMedia('(max-width: 899px) and (orientation: portrait)');
 export const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 export const find = <T extends Element = HTMLElement>(

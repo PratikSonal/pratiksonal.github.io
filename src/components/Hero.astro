@@ -1,4 +1,4 @@
-<section id="top" data-fig="0">
+<section id="top">
   <div class="say">
     <p class="mono">
       <i class="dot"></i>bengaluru, india <time id="clock"></time>
@@ -26,7 +26,6 @@
       </a>
     </p>
   </div>
-  <div class="slot"></div>
 </section>
 
 <style is:global>
@@ -48,39 +47,37 @@
     font-size: clamp(40px, 4.25vw, 74px);
   }
   @media (max-width: 899px) {
-    /* The first screen is one picture: the text, and the cube filling all that is left below it. */
-    #top {
-      min-height: 100svh;
-      padding-top: 92px;
-    }
-    #top .slot {
-      flex: 1 0 var(--fig);
-      margin-top: 24px;
-    }
-    #top .go {
-      margin-top: 28px;
+    h1 {
+      margin: 16px 0;
     }
     .more {
       display: none;
     }
-    h1 {
-      margin: 20px 0;
-      font-size: clamp(36px, 11vw, 60px);
-    }
+  }
+  @media (max-width: 899px) and (orientation: portrait) {
     h1 br {
       display: none;
     }
-  }
-  @media (max-width: 899px) and (max-height: 760px) {
-    #top {
-      padding-top: 78px;
+    /* Held still like the projects; its text makes way for the first of them. */
+    .js #top {
+      position: fixed;
+      inset: 0 0 auto;
+      transition: visibility 0s;
     }
-    h1 {
-      margin: 14px 0;
-      font-size: clamp(32px, 10vw, 56px);
+    .js.past #top {
+      visibility: hidden;
+      transition-delay: 0.35s;
     }
-    #top .go {
-      margin-top: 20px;
+    #top .say {
+      transition:
+        opacity 0.5s 0.2s,
+        translate 0.7s 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .past #top .say {
+      opacity: 0;
+      translate: 0 -22px;
+      transition-duration: 0.3s;
+      transition-delay: 0s;
     }
   }
 </style>
