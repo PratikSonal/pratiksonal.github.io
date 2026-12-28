@@ -166,12 +166,17 @@ export function chisel(desk: Desk) {
       }
       const time = still ? 2 : now / 1000;
 
+      // A change of theme comes gradually, along with the page's own fade.
+      const goal = scene.ink;
+      ink = ink && !still ? ink.map((v, i) => v + (goal[i]! - v) * 0.12) : goal;
+
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       gl.viewport(0, 0, columns, rows);
       gl.useProgram(carve.program);
       gl.uniform2f(carve.at('uN'), columns, rows);
       gl.uniform2f(carve.at('uLook'), look[0]!, look[1]!);
       gl.uniform1f(carve.at('uT'), time);
+      gl.uniform3fv(carve.at('uInk'), ink);
       gl.uniform1f(carve.at('uW'), +wide);
       gl.uniform1f(carve.at('uLow'), scene.low);
 
@@ -229,9 +234,6 @@ export function chisel(desk: Desk) {
       );
       gl.uniform1f(set.at('uT'), time);
       gl.uniform1f(set.at('uIn'), opening);
-      // A change of theme comes gradually, along with the page's own fade.
-      const goal = scene.ink;
-      ink = ink && !still ? ink.map((v, i) => v + (goal[i]! - v) * 0.12) : goal;
       gl.uniform3fv(set.at('uInk'), ink);
       gl.uniform3fv(set.at('uBlue'), scene.blue);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
