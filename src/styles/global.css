@@ -104,6 +104,19 @@ small,
   font: 400 clamp(13px, 0.92vw, 15px) / 1.6 var(--mono);
   color: var(--soft);
 }
+@media (max-width: 899px) {
+  body {
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+  h1,
+  h2 {
+    font-size: clamp(27px, min(8.4vw, 8vh), 52px) !important;
+  }
+  small,
+  .mono {
+    font-size: 12px;
+  }
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.45s;

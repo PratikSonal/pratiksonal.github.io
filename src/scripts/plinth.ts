@@ -8,6 +8,8 @@ export interface Scene {
   cell: number;
   /** Beside the text on desktop, or below it on phones. */
   wide: boolean;
+  /** How many cells at the bottom a phone browser's own bar may cover. */
+  low: number;
   /** The figures to change between, and how far that has come. Without a change both are the same. */
   from: number;
   to: number;
@@ -171,6 +173,7 @@ export function chisel(desk: Desk) {
       gl.uniform2f(carve.at('uLook'), look[0]!, look[1]!);
       gl.uniform1f(carve.at('uT'), time);
       gl.uniform1f(carve.at('uW'), +wide);
+      gl.uniform1f(carve.at('uLow'), scene.low);
 
       const age = still ? 0 : (now - begun) / 1000 - 2;
       if (age > moveEnd) {

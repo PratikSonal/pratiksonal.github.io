@@ -25,6 +25,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
 /** Pass one: brightness in red; in green, over .5 for blue parts, else a finer tone, for the figures uA and uB.
  * That tone stops at .4, or the brightest edges of the stone would turn blue.
  * On desktop (uW is 1) the figure keeps to the right 58 of the canvas's 80 vw; the rest is ground.
+ * On upright phones it fills what 160 cells of text leave free, above the uLow cells a browser's bar may cover.
  * The cube starts from a real puzzle (Slothouber and Graatsma's): six 1x2x2 blocks and three single
  * cubes that only fit one way; three of the blocks are cut in two here. uUp brings the pieces together
  * when the page opens. Then, again and again, they spread (uV.x), the side facing uS lifts off (uV.y),
@@ -36,7 +37,7 @@ void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
  */
 export const CARVE = `#version 300 es
 precision highp float;precision highp int;
-uniform vec2 uN,uLook;uniform float uT,uUp,uW;uniform vec3 uS;uniform vec4 uV;uniform mat3 uM;uniform int uA,uB;out vec4 o;
+uniform vec2 uN,uLook;uniform float uT,uUp,uW,uLow;uniform vec3 uS;uniform vec4 uV;uniform mat3 uM;uniform int uA,uB;out vec4 o;
 int F;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -123,7 +124,7 @@ F=f;if(f<0)return vec2(0.);
 route();
 float lift=f==0?-.62:f>3?.12:f==2?.13:.22;
 if(uW<1.&&f>0)uv*=f==2?.9:f==4?.76:f==5?.88:.8;
-if(f==0)uv=uv*mix(1.02,1.24,uW)-vec2(.2*uW,.02);if(f==5)uv=uv*1.24-vec2(.14,.02);if(f==4)uv=uv*1.12-vec2(0.,.04);
+if(f==0)uv=uv*mix(.9,1.24,uW)-vec2(.2*uW,.02);if(f==5)uv=uv*1.24-vec2(.14,.02);if(f==4)uv=uv*1.12-vec2(0.,.04);
 if(f==2)uv=uv*1.16+vec2(0.,-.03);if(f==1)uv=uv-vec2(.04,.04);
 if(f==3)uv=uv*1.1-vec2(.07,0.);
 vec3 a=vec3(0.,lift*5.,5.),d=normalize(vec3(uv*.273,-1.));
@@ -139,7 +140,7 @@ l*=mix(.35,1.,smoothstep(.05,.55,dot(n,-d)));
 if(f==0)l+=.27*ao;
 if(m.y==2.)return vec2(.30+.85*l,1.);
 return vec2(max(.02,pow(smoothstep(.0,.92,l),1.05)),min(l*.3,.4));}
-void main(){vec2 n=uN;if(uW>0.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n)/min(n.x,n.y)*1.14;vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}`;
+void main(){vec2 n=uN,q=gl_FragCoord.xy;if(uW>0.){n.x*=.725;q+=n-uN;}else{float f=n.y-uLow-160.;n.y=clamp(f,74.,n.x);q-=vec2(.1*n.x,uLow+max(0.,f-n.y)*.4);}vec2 uv=(2.*q-n)/min(n.x,n.y)*1.14;if(uv.y>1.4){o=vec4(0.);return;}vec2 a=see(uv,uA);vec2 b=uA==uB?a:see(uv,uB);o=vec4(a,b);}`;
 
 /**
  * Pass two: squares. Dithered from the brightness.
@@ -152,8 +153,8 @@ void main(){vec2 n=uN;if(uW>0.)n.x*=.725;vec2 uv=(2.*(gl_FragCoord.xy+n-uN)-n)/m
  * - the ground the figure stands in: larger, fainter squares that come and go
  * - every cell of a figure is filled: pale where lit, dark but never empty where shaded, so the whole
  *   shape shows on black and on paper. On paper (uInk is dark) the stone and the ground are white
- * The ground runs to the edges of the screen and fades only towards text: to the left on desktop,
- * above and below on phones.
+ * The ground runs to the edges of the screen and fades only towards text: to the left on desktop, and
+ * on upright phones along a slant that rises to the right.
  */
 export const SET = `#version 300 es
 precision highp float;
@@ -186,7 +187,7 @@ vec2 i=mod(px,uC);
 float D=clamp(uInk.r*1.18-.08,0.,1.);vec3 T=mix(vec3(1.),vec3(.92,.91,.88),D);float a=step(.01,v.x);
 vec3 col=v.y>.5?uBlue*(.45+.6*v.x):mix(mix(vec3(.2,.23,.29),vec3(.21,.21,.23),D),mix(mix(vec3(.64,.69,.77),vec3(.6,.59,.57),D),T,smoothstep(.2,.32,v.y)),on);
 vec2 C=floor(c/4.),e=(fract(px/uC/4.)-.5);float H=hash(C+.3),w=.5+.5*sin(uT*(.3+H)+H*40.);
-vec2 r=(C*4.+2.)/uN-.5;float field=(uW>0.?smoothstep(-.5,.05,r.x):smoothstep(.49,.25,abs(r.y)))*(step(.72,H)*w*.115+exp(-dot(pt,pt)/420.)*.16*H);
+vec2 r=(C*4.+2.)/uN-.5;float field=(uW>0.?smoothstep(-.5,.05,r.x):smoothstep(-.03,.15,.36*r.x-.02-r.y))*(step(.72,H)*w*.115+exp(-dot(pt,pt)/420.)*.16*H);
 float bg=field*step(max(abs(e.x),abs(e.y)),.43)*uIn*uF*mix(4.,1.,D);
 a*=step(max(i.x,i.y),uC-max(1.,floor(uC*.18)));o=vec4(col*a+T*bg*(1.-a),a+bg*(1.-a));
 }`;

@@ -42,4 +42,14 @@ const { linkedin, github, resume } = site.links;
   footer span a + a {
     margin-left: 26px;
   }
+  @media (max-width: 899px) and (orientation: portrait) {
+    footer {
+      gap: 8px 30px;
+      padding: 16px 0 18px;
+    }
+    footer span + span {
+      order: 1;
+      width: 100%;
+    }
+  }
 </style>
