@@ -7,7 +7,7 @@ export const site = {
   before: 'previously LeadSquared, 2022–2026',
   lead: 'I make complex interfaces fast: workflow builders, search libraries and data-heavy dashboards, measured before and after.',
   description:
-    'Pratik Sonal, frontend engineer in Bengaluru. Workflow builders, search libraries and data-heavy dashboards, made fast and measured before and after.',
+    'Pratik Sonal, frontend engineer in Bengaluru. Healthcare and B2B software in React and TypeScript: e-prescribing, workflow builders and design systems.',
   email: 'sonalpratik99@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/pratiksonal/',

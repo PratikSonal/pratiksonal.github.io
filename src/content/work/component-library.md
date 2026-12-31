@@ -3,9 +3,9 @@ draft: true
 title: Component library
 org: RagaAI
 order: 3
-metric: 73%
-metricLabel: admin pages
-summary: A Turborepo package from 0 to 40 components. 88% documented in Storybook, unit tested with Vitest.
+metric: 40+
+metricLabel: React components
+summary: A shared design system of 40+ React components in a Turborepo package, with Storybook and Vitest.
 tech: [React, Turborepo, Storybook, Vitest]
 artLabel: 'A grid of eight component tiles: button, input, select, tabs, modal, table, tooltip and date picker'
 art: |
@@ -25,6 +25,6 @@ art: |
 
 ## Results
 
-0 to 40 components, used on 73% of admin pages, replacing 158 hand-rolled components.
+A shared design system of 40+ React components.
 
 ## What I'd do differently

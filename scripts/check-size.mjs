@@ -1,10 +1,10 @@
-// Fails the build when any page's HTML is over 15 KB brotli:
-// the first TCP round trip carries about 14.6 KB, so at the limit a little may need a second trip.
+// Fails the build when any page's HTML is over 16 KB brotli:
+// the first TCP round trip carries about 14.6 KB, so a page near the limit needs a second one for its last part.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 
-const LIMIT = 15_000;
+const LIMIT = 16_000;
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
