@@ -7,9 +7,9 @@ export const projects = [
     short: 'Prescriptions',
     where: 'RagaAI, 2026 to now',
     title: ['Prescriptions,', 'without the paperwork.'],
-    text: 'I built e-prescribing and prior authorization end to end: formulary checks, insurer questions, approvals, denials and appeals. It also estimates what a patient will pay, from real-time checks with 100+ insurers.',
+    text: "I built the frontend for e-prescribing, and for AI that checks each case against the insurer's rules. I also helped turn live checks with 100+ insurers into an estimate of what a patient will pay.",
     facts: [
-      ['used by', '300+ clinicians, 30 US clinics'],
+      ['used by', '300+ clinicians, 30+ US clinics'],
       ['covers', 'checks, approvals, denials, appeals'],
     ],
   },
@@ -19,9 +19,9 @@ export const projects = [
     short: 'Components',
     where: 'RagaAI, 2026 to now',
     title: ['Forty parts', 'that fit every time.'],
-    text: 'I started and led a shared component library for the admin app, the CMS and an AI scheduling agent. It replaced 158 components that had each been made by hand.',
+    text: 'I led the move to a shared design system: 40+ React components in one package, with Storybook to browse them and Vitest to test them.',
     facts: [
-      ['reach', '73% of admin pages, 88% in Storybook'],
+      ['size', '40+ React components'],
       ['built with', 'Turborepo, Storybook, Vitest'],
     ],
   },
@@ -68,7 +68,7 @@ export const machines = [
   {
     title: 'Component libraries',
     drawing: 'arch',
-    text: 'One shared package instead of 158 one-off parts. 40 components, documented in Storybook and tested in Vitest.',
+    text: '40+ React components in one shared package, documented in Storybook and tested in Vitest.',
   },
   {
     title: 'Workflow editors',
@@ -93,7 +93,7 @@ export const machines = [
   {
     title: 'Product analytics',
     drawing: 'sundial',
-    text: '200+ events, funnels that show where people drop off, and alerts, with patient details redacted.',
+    text: '200+ events that show which features people use, and where they drop off.',
   },
 ] as const;
 

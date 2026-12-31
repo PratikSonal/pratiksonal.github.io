@@ -52,7 +52,7 @@ GitHub Actions checks formatting, lint and types, and fails if any of these brea
 
 - Lighthouse on mobile: performance 95 or more; accessibility, best practices and SEO 100
 - Largest Contentful Paint 1.0 s or less, CLS 0.01 or less, TBT 100 ms or less
-- Each HTML page 15 KB or less with Brotli
+- Each HTML page 16 KB or less with Brotli
 
 ## Deploy
 
